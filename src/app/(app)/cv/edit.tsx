@@ -23,7 +23,7 @@ const SECTION_ALIASES: Record<string, CvSectionId> = { summary: 'personal' };
 export default function CvEditScreen() {
   const profile = useProfile();
   const toast = useToast();
-  const params = useLocalSearchParams<{ section?: string }>();
+  const params = useLocalSearchParams<{ section?: string; from?: string }>();
   const initialSection = (SECTION_ALIASES[params.section ?? ''] ?? params.section) as CvSectionId | undefined;
   const [section, setSection] = useState<CvSectionId>(ORDER.includes(initialSection as CvSectionId) ? initialSection! : 'personal');
   const [answers, setAnswers] = useState<CvAnswers | null>(null);
@@ -70,7 +70,11 @@ export default function CvEditScreen() {
     setBusy(kind);
     try {
       await saveCv(profile.uid, a);
-      if (kind === 'generate') router.replace('/cv/preview');
+      // Opened from the preview: go back to it (it reloads on focus). Otherwise open the preview.
+      if (kind === 'generate') {
+        if (params.from === 'preview' && router.canGoBack()) router.back();
+        else router.replace('/cv/preview');
+      }
       else toast('Draft saved.', 'success');
     } catch (e) {
       toast(friendlyError(e, 'Could not save your CV.'), 'error');
@@ -187,7 +191,7 @@ export default function CvEditScreen() {
           {index > 0 ? <Button title="Back" variant="secondary" style={styles.flex} onPress={() => go(ORDER[index - 1]!)} /> : null}
           {index < ORDER.length - 1 ? <Button title="Next" style={styles.flex} onPress={() => go(ORDER[index + 1]!)} /> : null}
         </View>
-        <Button title="Generate CV" icon="document-text-outline" loading={busy === 'generate'} disabled={!!busy} onPress={() => persist('generate')} />
+        <Button title={params.from === 'preview' ? 'Update CV' : 'Generate CV'} icon="document-text-outline" loading={busy === 'generate'} disabled={!!busy} onPress={() => persist('generate')} />
         <Button title="Save draft" variant="ghost" loading={busy === 'save'} disabled={!!busy} onPress={() => persist('save')} />
       </Screen>
     </>
