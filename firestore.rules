@@ -50,5 +50,22 @@ service cloud.firestore {
     match /cvs/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid && hasRole('student');
     }
+
+    // Lost & found: students and faculty report items; only the reporter can mark one resolved.
+    match /items/{itemId} {
+      allow read: if signedIn();
+      allow create: if (hasRole('student') || hasRole('faculty'))
+        && request.resource.data.keys().hasOnly(['reporterId', 'reporterName', 'kind', 'description', 'location', 'photoUrl', 'photoPath', 'status', 'createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.kind in ['lost', 'found']
+        && request.resource.data.status == 'open'
+        && request.resource.data.description is string && request.resource.data.description.size() >= 10 && request.resource.data.description.size() <= 500
+        && request.resource.data.location is string && request.resource.data.location.size() >= 1 && request.resource.data.location.size() <= 100
+        && request.resource.data.photoUrl is string && request.resource.data.photoUrl.size() > 0
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && resource.data.reporterId == request.auth.uid
+        && resource.data.status == 'open' && request.resource.data.status == 'resolved'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvedAt']);
+    }
   }
 }

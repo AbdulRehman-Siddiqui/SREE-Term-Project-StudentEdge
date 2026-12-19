@@ -24,7 +24,14 @@
       "expo-router",
       "expo-font",
       "expo-web-browser",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Student-Edge uses your photos to attach a picture to a lost or found report.",
+          "cameraPermission": "Student-Edge uses the camera to photograph a lost or found item."
+        }
+      ]
     ],
     "scheme": "studentedge",
     "platforms": [
