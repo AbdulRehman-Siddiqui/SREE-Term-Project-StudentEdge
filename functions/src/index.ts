@@ -5,3 +5,4 @@ initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 
 export { completeSignIn } from './auth';
+export { completeAlumniRegistration, requestAlumniOtp, verifyAlumniOtp } from './alumni';

@@ -10,5 +10,9 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if false;
     }
+
+    // Alumni registration state and the roll-number index are server-only.
+    match /pendingAlumni/{id} { allow read, write: if false; }
+    match /rollNumbers/{roll} { allow read, write: if false; }
   }
 }

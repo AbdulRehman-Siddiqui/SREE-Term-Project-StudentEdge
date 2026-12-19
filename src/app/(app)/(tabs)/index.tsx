@@ -12,7 +12,7 @@ export default function HomeScreen() {
         <Card highlight={profile.role === 'faculty' ? 'accent' : 'primary'}>
           <StatusChip label={ROLE_LABELS[profile.role]} tone={profile.role === 'faculty' ? 'accent' : 'primary'} />
           <AppText variant="heading">Welcome to Student-Edge</AppText>
-          <AppText color="textMuted">You are signed in with your UCP account.</AppText>
+          <AppText color="textMuted">{profile.role === 'alumnus' ? 'Signed in as a UCP alumnus.' : 'You are signed in with your UCP account.'}</AppText>
         </Card>
       </Screen>
     </>

@@ -1,7 +1,8 @@
 /** Turns Firebase / network errors into short messages a user can act on. */
 export function friendlyError(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
   const code = (error as { code?: string } | null)?.code ?? '';
-  const message = (error as { message?: string } | null)?.message ?? '';
+  // The Functions SDK may append the HTTP status, e.g. 'Incorrect code. [400]'.
+  const message = ((error as { message?: string } | null)?.message ?? '').replace(/\s*\[\d{3}\]$/, '');
   if (code.includes('unavailable') || code.includes('network-request-failed') || /network|fetch failed/i.test(message)) {
     return 'Cannot reach the server. Check your connection and try again.';
   }
