@@ -29,5 +29,21 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.authorId == request.auth.uid || hasRole('admin'));
       allow update: if false;
     }
+
+    // Counselling slots: faculty create their own open slots inside office hours (checked in the app)
+    // and may delete a slot only while it is not booked.
+    match /slots/{slotId} {
+      allow read: if signedIn();
+      allow create: if hasRole('faculty')
+        && request.resource.data.keys().hasOnly(['facultyId', 'facultyName', 'date', 'start', 'end', 'status', 'createdAt'])
+        && request.resource.data.facultyId == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.start.matches('[0-9]{2}:[0-9]{2}')
+        && request.resource.data.end.matches('[0-9]{2}:[0-9]{2}')
+        && request.resource.data.start >= '09:00' && request.resource.data.end <= '17:00'
+        && request.resource.data.start < request.resource.data.end;
+      allow delete: if hasRole('faculty') && resource.data.facultyId == request.auth.uid && resource.data.status != 'booked';
+    }
   }
 }
