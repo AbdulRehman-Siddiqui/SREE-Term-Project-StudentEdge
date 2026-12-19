@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -61,6 +62,13 @@ export default function SignInScreen() {
             disabled={!!busy}
             onPress={() => run('microsoft', signInWithMicrosoft)}
           />
+        </Card>
+
+        <Card>
+          <AppText variant="subheading">Alumni</AppText>
+          <AppText color="textMuted">Graduated? Join with your roll number and a personal email.</AppText>
+          <Button title="Register as alumnus" variant="secondary" icon="person-add-outline" disabled={!!busy} onPress={() => router.push('/alumni-register')} />
+          <Button title="Alumni sign in" variant="ghost" disabled={!!busy} onPress={() => router.push('/alumni-sign-in')} />
         </Card>
 
         {DEV_MODE ? (
