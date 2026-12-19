@@ -18,7 +18,7 @@ export default function CounsellingScreen() {
         {faculty ? (
           <FacultySlots profile={profile} />
         ) : profile.role === 'student' ? (
-          <StudentSlots />
+          <StudentSlots profile={profile} />
         ) : (
           <EmptyState icon="people-outline" title="For students and faculty" message="Counselling is available to current students and faculty." />
         )}

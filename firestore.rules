@@ -44,6 +44,34 @@ service cloud.firestore {
         && request.resource.data.start >= '09:00' && request.resource.data.end <= '17:00'
         && request.resource.data.start < request.resource.data.end;
       allow delete: if hasRole('faculty') && resource.data.facultyId == request.auth.uid && resource.data.status != 'booked';
+      // Approving a request books the slot.
+      allow update: if hasRole('faculty') && resource.data.facultyId == request.auth.uid
+        && resource.data.status == 'open' && request.resource.data.status == 'booked'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+    }
+
+    // Counselling requests. Id = {slotId}_{studentId}, so a student has one request per slot.
+    match /slotRequests/{requestId} {
+      function slot(id) { return get(/databases/$(database)/documents/slots/$(id)).data; }
+      function validNew() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['slotId', 'facultyId', 'facultyName', 'studentId', 'studentName', 'studentRoll', 'date', 'start', 'end', 'topic', 'status', 'createdAt'])
+          && requestId == d.slotId + '_' + request.auth.uid
+          && d.studentId == request.auth.uid && d.status == 'pending' && d.createdAt == request.time
+          && d.topic is string && d.topic.size() <= 300
+          && slot(d.slotId).status == 'open' && slot(d.slotId).facultyId == d.facultyId
+          && slot(d.slotId).date == d.date && slot(d.slotId).start == d.start && slot(d.slotId).end == d.end;
+      }
+      allow read: if signedIn() && (resource.data.studentId == request.auth.uid || resource.data.facultyId == request.auth.uid);
+      allow create: if hasRole('student') && validNew();
+      // A withdrawn request can be sent again (same id).
+      allow update: if hasRole('student') && resource.data.studentId == request.auth.uid && (
+          (resource.data.status == 'pending' && request.resource.data.status == 'withdrawn'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt']))
+          || (resource.data.status == 'withdrawn' && validNew()));
+      allow update: if hasRole('faculty') && resource.data.facultyId == request.auth.uid
+        && resource.data.status == 'pending' && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt']);
     }
 
     // CV form answers: each student reads and writes only their own.
