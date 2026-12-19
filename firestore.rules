@@ -14,5 +14,10 @@ service cloud.firestore {
     // Alumni registration state and the roll-number index are server-only.
     match /pendingAlumni/{id} { allow read, write: if false; }
     match /rollNumbers/{roll} { allow read, write: if false; }
+
+    // Alumni feed: everyone signed in can read; writes are added in STUD-4.
+    match /posts/{postId} {
+      allow read: if signedIn();
+    }
   }
 }

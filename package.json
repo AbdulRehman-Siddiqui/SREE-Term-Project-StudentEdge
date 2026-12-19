@@ -41,7 +41,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "functions:build": "npm --prefix functions run build",
-    "emulators": "node scripts/emulators.mjs"
+    "emulators": "node scripts/emulators.mjs",
+    "seed": "node scripts/seed.mjs"
   },
   "private": true,
   "jest": {

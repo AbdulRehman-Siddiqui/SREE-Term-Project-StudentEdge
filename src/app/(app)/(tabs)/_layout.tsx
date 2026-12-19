@@ -16,7 +16,7 @@ const ALL: Role[] = ['student', 'alumnus', 'faculty', 'admin'];
 
 /** Tabs per role. A tab whose roles do not include the user's role is hidden (href: null). */
 export const TABS: TabDef[] = [
-  { name: 'index', title: 'Home', icon: 'home-outline', roles: ALL },
+  { name: 'index', title: 'Feed', icon: 'newspaper-outline', roles: ALL },
   { name: 'profile', title: 'Profile', icon: 'person-circle-outline', roles: ALL },
 ];
 
