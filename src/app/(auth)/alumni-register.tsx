@@ -1,7 +1,6 @@
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Button, Card, Input, Screen, StatusChip, TopBar, useToast } from '../../components';
+import { AppText, Button, Card, goBack, Input, Screen, StatusChip, TopBar, useToast } from '../../components';
 import { OTP_LENGTH, OTP_TTL_MS } from '../../features/auth/rules/otp';
 import { isValidEmail, validatePassword } from '../../features/auth/rules/password';
 import { normalizeRollNumber, ROLL_NUMBER_EXAMPLE, validateRollNumber } from '../../features/auth/rules/rollNumber';
@@ -123,7 +122,7 @@ export default function AlumniRegisterScreen() {
       <TopBar
         title="Alumni registration"
         subtitle={`Step ${stepIndex + 1} of 3 · ${STEP_TITLES[step]}`}
-        onBack={() => (stepIndex > 0 && !busy ? setStep(STEPS[stepIndex - 1]!) : router.back())}
+        onBack={() => (stepIndex > 0 && !busy ? setStep(STEPS[stepIndex - 1]!) : goBack())}
       />
       <Screen scroll>
         <View style={styles.progress}>

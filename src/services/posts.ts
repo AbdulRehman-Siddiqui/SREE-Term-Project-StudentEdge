@@ -1,5 +1,9 @@
 import {
+  addDoc,
   collection,
+  deleteDoc,
+  doc,
+  serverTimestamp,
   limit,
   onSnapshot,
   orderBy,
@@ -32,4 +36,26 @@ function toPost(doc: QueryDocumentSnapshot<DocumentData>): Post {
 export function subscribeToFeed(onData: (posts: Post[]) => void, onError: (e: Error) => void) {
   const q = query(posts, orderBy('createdAt', 'desc'), limit(FEED_LIMIT));
   return onSnapshot(q, (snap) => onData(snap.docs.map(toPost)), onError);
+}
+
+export interface NewPost {
+  type: Post['type'];
+  title: string;
+  details: string;
+}
+
+export async function createPost(author: { uid: string; displayName: string }, post: NewPost) {
+  await addDoc(posts, {
+    authorId: author.uid,
+    authorName: author.displayName,
+    authorRole: 'alumnus',
+    type: post.type,
+    title: post.title.trim(),
+    details: post.details.trim(),
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function deletePost(postId: string) {
+  await deleteDoc(doc(db, 'posts', postId));
 }

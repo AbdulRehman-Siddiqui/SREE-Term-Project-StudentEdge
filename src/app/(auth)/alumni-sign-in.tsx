@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { AppText, Button, Card, Input, Screen, TopBar, useToast } from '../../components';
+import { AppText, Button, Card, goBack, Input, Screen, TopBar, useToast } from '../../components';
 import { isValidEmail } from '../../features/auth/rules/password';
 import { resetAlumnusPassword, signInAlumnus } from '../../services/alumni';
 import { friendlyError } from '../../services/errors';
@@ -46,7 +46,7 @@ export default function AlumniSignInScreen() {
 
   return (
     <>
-      <TopBar title="Alumni sign in" onBack={() => router.back()} />
+      <TopBar title="Alumni sign in" onBack={() => goBack()} />
       <Screen scroll>
         <Card>
           <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />

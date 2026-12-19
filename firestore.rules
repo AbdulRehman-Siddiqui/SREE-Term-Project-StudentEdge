@@ -15,9 +15,19 @@ service cloud.firestore {
     match /pendingAlumni/{id} { allow read, write: if false; }
     match /rollNumbers/{roll} { allow read, write: if false; }
 
-    // Alumni feed: everyone signed in can read; writes are added in STUD-4.
+    // Alumni feed: everyone signed in reads; only alumni post; authors (or admins) delete.
     match /posts/{postId} {
       allow read: if signedIn();
+      allow create: if hasRole('alumnus')
+        && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'authorRole', 'type', 'title', 'details', 'createdAt'])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.authorRole == 'alumnus'
+        && request.resource.data.type in ['referral', 'mentorship']
+        && request.resource.data.title is string && request.resource.data.title.size() >= 5 && request.resource.data.title.size() <= 100
+        && request.resource.data.details is string && request.resource.data.details.size() >= 20 && request.resource.data.details.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && (resource.data.authorId == request.auth.uid || hasRole('admin'));
+      allow update: if false;
     }
   }
 }
