@@ -26,7 +26,7 @@ export function subscribeToAuth(callback: (user: User | null) => void) {
  * The server also rejects and deletes non-UCP Microsoft accounts.
  */
 export async function loadOrCreateProfile(): Promise<UserProfile> {
-  const call = httpsCallable<void, UserProfile>(functions, 'completeSignIn');
+  const call = httpsCallable<void, UserProfile>(functions, 'completeSignIn', { timeout: 20000 });
   const res = await call();
   return res.data;
 }

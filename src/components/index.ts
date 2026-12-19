@@ -2,6 +2,7 @@ export { AppText } from './AppText';
 export { Button } from './Button';
 export type { ButtonVariant } from './Button';
 export { Card } from './Card';
+export { ChoiceChips } from './ChoiceChips';
 export { ConfirmDialog } from './ConfirmDialog';
 export { EmptyState, ErrorState, LoadingState } from './EmptyState';
 export { Icon } from './Icon';
