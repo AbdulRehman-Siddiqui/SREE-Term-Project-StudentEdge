@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { Button, ConfirmDialog, EmptyState, ErrorState, LoadingState, SegmentedControl, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import { ItemCard } from '../../../features/items/ItemCard';
+import { ReportButton } from '../../../features/reports/ReportButton';
 import type { Item, ItemStatus } from '../../../features/items/types';
 import { friendlyError } from '../../../services/errors';
 import { markItemResolved, subscribeToItems } from '../../../services/items';
@@ -59,6 +60,8 @@ export default function LostAndFoundScreen() {
           <ItemCard item={item}>
             {item.status === 'open' && item.reporterId === profile.uid ? (
               <Button title="Mark as resolved" variant="secondary" icon="checkmark-done-outline" onPress={() => setToResolve(item)} />
+            ) : item.reporterId !== profile.uid ? (
+              <ReportButton userId={item.reporterId} name={item.reporterName} />
             ) : null}
           </ItemCard>
         )}

@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { Button, ConfirmDialog, EmptyState, ErrorState, LoadingState, SegmentedControl, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import { PostCard } from '../../../features/posts/PostCard';
+import { ReportButton } from '../../../features/reports/ReportButton';
 import type { Post, PostType } from '../../../features/posts/types';
 import { friendlyError } from '../../../services/errors';
 import { deletePost, subscribeToFeed } from '../../../services/posts';
@@ -61,6 +62,8 @@ export default function FeedScreen() {
             actions={
               item.authorId === profile.uid ? (
                 <Button title="Delete" variant="ghost" icon="trash-outline" onPress={() => setToDelete(item)} style={styles.delete} />
+              ) : profile.role !== 'admin' ? (
+                <ReportButton userId={item.authorId} name={item.authorName} />
               ) : null
             }
           />

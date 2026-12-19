@@ -20,6 +20,7 @@ export const TABS: TabDef[] = [
   { name: 'cv', title: 'CV', icon: 'document-text-outline', roles: ['student'] },
   { name: 'items', title: 'Lost & Found', icon: 'search-outline', roles: ['student', 'faculty'] },
   { name: 'counselling', title: 'Counselling', icon: 'calendar-outline', roles: ['student', 'faculty'] },
+  { name: 'moderation', title: 'Moderation', icon: 'shield-outline', roles: ['admin'] },
   { name: 'profile', title: 'Profile', icon: 'person-circle-outline', roles: ALL },
 ];
 

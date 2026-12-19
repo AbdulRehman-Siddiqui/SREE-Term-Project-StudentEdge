@@ -67,5 +67,11 @@ service cloud.firestore {
         && resource.data.status == 'open' && request.resource.data.status == 'resolved'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvedAt']);
     }
+
+    // User reports: written only by the reportUser / dismissReport Cloud Functions; only admins read them.
+    match /reports/{targetId} {
+      allow read: if hasRole('admin');
+      allow write: if false;
+    }
   }
 }
