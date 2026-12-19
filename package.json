@@ -28,7 +28,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
-    "firebase-tools": "^16.0.1",
+    "firebase-tools": "^13.35.1",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.17",
     "typescript": "~6.0.3"
@@ -41,8 +41,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "functions:build": "npm --prefix functions run build",
-    "emulators": "npm run functions:build && firebase emulators:start --project demo-studentedge",
-    "emulators:seed": "node scripts/seed.mjs"
+    "emulators": "node scripts/emulators.mjs"
   },
   "private": true,
   "jest": {

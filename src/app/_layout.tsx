@@ -3,7 +3,24 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LoadingState, ToastProvider } from '../components';
+import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { colors } from '../theme';
+
+function RootNavigator() {
+  const { state } = useAuth();
+  if (state.status === 'loading') return <LoadingState message="Signing you in…" />;
+  const signedIn = state.status === 'signedIn';
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
@@ -16,7 +33,9 @@ export default function RootLayout() {
         <LoadingState message="Starting Student-Edge…" />
       ) : (
         <ToastProvider>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
         </ToastProvider>
       )}
     </SafeAreaProvider>
