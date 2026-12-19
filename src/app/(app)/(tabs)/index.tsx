@@ -1,11 +1,12 @@
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { EmptyState, ErrorState, LoadingState, SegmentedControl, TopBar } from '../../../components';
+import { Button, ConfirmDialog, EmptyState, ErrorState, LoadingState, SegmentedControl, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import { PostCard } from '../../../features/posts/PostCard';
 import type { Post, PostType } from '../../../features/posts/types';
 import { friendlyError } from '../../../services/errors';
-import { subscribeToFeed } from '../../../services/posts';
+import { deletePost, subscribeToFeed } from '../../../services/posts';
 import { spacing } from '../../../theme';
 
 type Filter = 'all' | PostType;
@@ -16,6 +17,23 @@ export default function FeedScreen() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [attempt, setAttempt] = useState(0);
+  const [toDelete, setToDelete] = useState<Post | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const toast = useToast();
+
+  async function confirmDelete() {
+    if (!toDelete) return;
+    setDeleting(true);
+    try {
+      await deletePost(toDelete.id);
+      toast('Post deleted.', 'success');
+      setToDelete(null);
+    } catch (e) {
+      toast(friendlyError(e, 'Could not delete the post.'), 'error');
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
     return subscribeToFeed(
@@ -37,7 +55,16 @@ export default function FeedScreen() {
       <FlatList
         data={visible}
         keyExtractor={(p) => p.id}
-        renderItem={({ item }) => <PostCard post={item} />}
+        renderItem={({ item }) => (
+          <PostCard
+            post={item}
+            actions={
+              item.authorId === profile.uid ? (
+                <Button title="Delete" variant="ghost" icon="trash-outline" onPress={() => setToDelete(item)} style={styles.delete} />
+              ) : null
+            }
+          />
+        )}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           <EmptyState
@@ -64,7 +91,22 @@ export default function FeedScreen() {
           ]}
         />
       </View>
+      {profile.role === 'alumnus' ? (
+        <View style={styles.filters}>
+          <Button title="Post a referral or mentorship offer" icon="add-circle-outline" onPress={() => router.push('/posts/new')} />
+        </View>
+      ) : null}
       <View style={styles.fill}>{body}</View>
+      <ConfirmDialog
+        visible={!!toDelete}
+        title="Delete this post?"
+        message="It will be removed from the feed for everyone."
+        confirmLabel="Delete"
+        destructive
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      />
     </>
   );
 }
@@ -72,5 +114,6 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   filters: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  delete: { height: 36, paddingHorizontal: spacing.sm },
   list: { padding: spacing.lg, gap: spacing.md, flexGrow: 1 },
 });
