@@ -44,3 +44,11 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+
+# firebase
+functions/lib/
+functions/node_modules/
+*-debug.log
+.firebase/
+emulator-data/
+coverage/

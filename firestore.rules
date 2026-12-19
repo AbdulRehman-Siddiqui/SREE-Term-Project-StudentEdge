@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasRole(r) { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profile().role == r; }
+
+    // Profiles are written only by Cloud Functions (role is decided on the server).
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+  }
+}
