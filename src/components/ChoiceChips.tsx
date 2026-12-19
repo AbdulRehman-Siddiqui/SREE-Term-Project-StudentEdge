@@ -15,18 +15,20 @@ export function ChoiceChips<T extends string | number>({
   value,
   onChange,
   error,
+  required = true,
 }: {
   label: string;
   choices: Choice<T>[];
   value: T | null;
   onChange: (v: T) => void;
   error?: string;
+  required?: boolean;
 }) {
   return (
     <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={label}>
       <AppText variant="label">
         {label}
-        <AppText variant="label" color="danger">{' *'}</AppText>
+        {required ? <AppText variant="label" color="danger">{' *'}</AppText> : null}
       </AppText>
       <View style={styles.row}>
         {choices.map((c) => {

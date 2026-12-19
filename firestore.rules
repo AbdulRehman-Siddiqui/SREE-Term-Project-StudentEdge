@@ -45,5 +45,10 @@ service cloud.firestore {
         && request.resource.data.start < request.resource.data.end;
       allow delete: if hasRole('faculty') && resource.data.facultyId == request.auth.uid && resource.data.status != 'booked';
     }
+
+    // CV form answers: each student reads and writes only their own.
+    match /cvs/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid && hasRole('student');
+    }
   }
 }
