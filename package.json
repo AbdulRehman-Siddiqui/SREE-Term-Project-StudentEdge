@@ -49,7 +49,7 @@
     "functions:build": "npm --prefix functions run build",
     "emulators": "node scripts/emulators.mjs",
     "seed": "node scripts/seed.mjs",
-    "deploy:firestore": "firebase deploy --only firestore:rules,firestore:indexes"
+    "deploy:firestore": "node scripts/deploy-firestore.mjs"
   },
   "private": true,
   "jest": {
