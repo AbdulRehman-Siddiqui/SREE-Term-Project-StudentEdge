@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { AppText, Button, Card, EmptyState, ErrorState, goBack, HeroCard, Icon, LoadingState, Screen, StatusChip, TopBar, useToast } from '../../../components';
+import { AiThinking, AppText, Button, Card, EmptyState, ErrorState, goBack, HeroCard, Icon, LoadingState, Screen, StatusChip, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import { applyChanges, hasTextToImprove, listChanges, type CvChange } from '../../../features/cv/ai';
 import type { CvAnswers } from '../../../features/cv/types';
@@ -74,7 +74,7 @@ export default function CvAiScreen() {
   }
 
   const body = (() => {
-    if (state.kind === 'loading') return <LoadingState message={state.message} />;
+    if (state.kind === 'loading') return state.message.startsWith('Gemini') ? <AiThinking /> : <LoadingState message={state.message} />;
     if (state.kind === 'error') return <ErrorState message={state.message} onRetry={() => setAttempt((n) => n + 1)} />;
     if (state.kind === 'empty')
       return (

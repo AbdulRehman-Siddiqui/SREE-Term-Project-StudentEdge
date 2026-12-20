@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Button, Card, ErrorState, HeroCard, Icon, LoadingState, Screen, TopBar, type IconName } from '../../../components';
+import { AiButton, AppText, Button, Card, ErrorState, HeroCard, Icon, LoadingState, Screen, TopBar, type IconName } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import { parseSkills } from '../../../features/cv/validation';
 import type { CvAnswers } from '../../../features/cv/types';
@@ -74,7 +74,7 @@ export default function CvTab() {
           <Button title="Start CV builder" icon="sparkles-outline" onPress={() => router.push('/cv/edit')} />
         )}
         {cv ? (
-          <Button title="Improve with AI" variant="accent" icon="sparkles" onPress={() => router.push('/cv/ai')} />
+          <AiButton title="Improve with AI" subtitle="Gemini polishes your summary and bullet points" onPress={() => router.push('/cv/ai')} />
         ) : null}
         <Card style={styles.group}>
           {SECTIONS.map((s, i) => {

@@ -17,3 +17,5 @@ export type { ChipTone } from './StatusChip';
 export { ToastProvider, useToast } from './Toast';
 export { RoundButton, TopBar } from './TopBar';
 export { goBack } from './navigation';
+export { AiButton } from './AiButton';
+export { AiThinking } from './AiThinking';

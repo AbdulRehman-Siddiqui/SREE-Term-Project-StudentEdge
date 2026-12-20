@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Button, EmptyState, ErrorState, goBack, LoadingState, Screen, TopBar, useToast } from '../../../components';
+import { AiButton, Button, EmptyState, ErrorState, goBack, LoadingState, Screen, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import { CvView } from '../../../features/cv/CvView';
 import { cvFileName, renderCvHtml } from '../../../features/cv/html';
@@ -56,7 +56,7 @@ export default function CvPreviewScreen() {
     body = (
       <Screen scroll>
         <CvView cv={cv} onEditSection={(key) => router.push({ pathname: '/cv/edit', params: { section: key, from: 'preview' } })} />
-        <Button title="Improve with AI" variant="accent" icon="sparkles" onPress={() => router.push('/cv/ai')} />
+        <AiButton title="Improve with AI" subtitle="Rewrite this CV with Gemini, you choose what to keep" onPress={() => router.push('/cv/ai')} />
         <Button title="Save as PDF" icon="download-outline" loading={exporting} onPress={exportPdf} />
         <Button title="Edit all answers" variant="secondary" icon="create-outline" onPress={() => router.push({ pathname: '/cv/edit', params: { from: 'preview' } })} />
       </Screen>
