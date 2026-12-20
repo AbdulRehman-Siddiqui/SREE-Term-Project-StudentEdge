@@ -8,10 +8,13 @@ import {
   onSnapshot,
   orderBy,
   query,
+  setDoc,
+  where,
   type DocumentData,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
-import type { Post } from '../features/posts/types';
+import { interestId } from '../features/posts/rules/interest';
+import type { Post, PostInterest } from '../features/posts/types';
 import { db } from './firebase';
 
 export const FEED_LIMIT = 100;
@@ -58,4 +61,63 @@ export async function createPost(author: { uid: string; displayName: string }, p
 
 export async function deletePost(postId: string) {
   await deleteDoc(doc(db, 'posts', postId));
+}
+
+// --- Interest: a student tells an alumnus they want a referral or mentorship. ---
+
+const interests = collection(db, 'postInterests');
+
+export async function expressInterest(
+  student: { uid: string; displayName: string; email: string; rollNumber: string | null },
+  post: Post,
+) {
+  await setDoc(doc(interests, interestId(post.id, student.uid)), {
+    postId: post.id,
+    postTitle: post.title,
+    postType: post.type,
+    authorId: post.authorId,
+    studentId: student.uid,
+    studentName: student.displayName,
+    studentEmail: student.email,
+    studentRoll: student.rollNumber,
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function withdrawInterest(postId: string, studentId: string) {
+  await deleteDoc(doc(interests, interestId(postId, studentId)));
+}
+
+function toInterest(d: QueryDocumentSnapshot<DocumentData>): PostInterest {
+  const x = d.data({ serverTimestamps: 'estimate' });
+  return {
+    id: d.id,
+    postId: x.postId,
+    postTitle: x.postTitle,
+    postType: x.postType,
+    authorId: x.authorId,
+    studentId: x.studentId,
+    studentName: x.studentName,
+    studentEmail: x.studentEmail,
+    studentRoll: x.studentRoll ?? null,
+    createdAt: x.createdAt?.toMillis?.() ?? Date.now(),
+  };
+}
+
+/** Post ids the student has marked as interested. */
+export function subscribeToMyInterests(studentId: string, onData: (postIds: Set<string>) => void, onError: (e: Error) => void) {
+  return onSnapshot(
+    query(interests, where('studentId', '==', studentId)),
+    (s) => onData(new Set(s.docs.map((d) => d.data().postId as string))),
+    onError,
+  );
+}
+
+/** Interested students on the alumnus's posts, newest first. */
+export function subscribeToInterestsForAuthor(authorId: string, onData: (r: PostInterest[]) => void, onError: (e: Error) => void) {
+  return onSnapshot(
+    query(interests, where('authorId', '==', authorId)),
+    (s) => onData(s.docs.map(toInterest).sort((a, b) => b.createdAt - a.createdAt)),
+    onError,
+  );
 }

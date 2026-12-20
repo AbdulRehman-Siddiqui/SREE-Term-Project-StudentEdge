@@ -30,6 +30,21 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // A student tells the alumnus author they want this referral or mentorship.
+    match /postInterests/{interestId} {
+      allow read: if signedIn() && (resource.data.studentId == request.auth.uid || resource.data.authorId == request.auth.uid);
+      allow create: if hasRole('student')
+        && request.resource.data.keys().hasOnly(['postId', 'postTitle', 'postType', 'authorId', 'studentId', 'studentName', 'studentEmail', 'studentRoll', 'createdAt'])
+        && interestId == request.resource.data.postId + '_' + request.auth.uid
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.studentEmail == profile().email
+        && request.resource.data.authorId == get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.authorId
+        && request.resource.data.authorId != request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && resource.data.studentId == request.auth.uid;
+      allow update: if false;
+    }
+
     // Counselling slots: faculty create their own open slots inside office hours (checked in the app)
     // and may delete a slot only while it is not booked.
     match /slots/{slotId} {
@@ -97,6 +112,25 @@ service cloud.firestore {
     }
 
     // User reports: written only by the reportUser / dismissReport Cloud Functions; only admins read them.
+    // "I found this" and "This is mine" (separate responses) on someone else's open lost & found item.
+    match /itemResponses/{responseId} {
+      function item(id) { return get(/databases/$(database)/documents/items/$(id)).data; }
+      allow read: if signedIn() && (resource.data.responderId == request.auth.uid || resource.data.reporterId == request.auth.uid);
+      allow create: if (hasRole('student') || hasRole('faculty'))
+        && request.resource.data.keys().hasOnly(['type', 'itemId', 'itemKind', 'itemDescription', 'reporterId', 'responderId', 'responderName', 'responderEmail', 'createdAt'])
+        && request.resource.data.type in ['found', 'mine']
+        && responseId == request.resource.data.itemId + '_' + request.auth.uid + '_' + request.resource.data.type
+        && request.resource.data.responderId == request.auth.uid
+        && request.resource.data.responderEmail == profile().email
+        && item(request.resource.data.itemId).reporterId == request.resource.data.reporterId
+        && item(request.resource.data.itemId).kind == request.resource.data.itemKind
+        && item(request.resource.data.itemId).status == 'open'
+        && request.resource.data.reporterId != request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && resource.data.responderId == request.auth.uid;
+      allow update: if false;
+    }
+
     match /reports/{targetId} {
       allow read: if hasRole('admin');
       allow write: if false;

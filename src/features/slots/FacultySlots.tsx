@@ -8,6 +8,7 @@ import {
   ErrorState,
   LoadingState,
   SegmentedControl,
+  HeroCard,
   useToast,
 } from "../../components";
 import { friendlyError } from "../../services/errors";
@@ -133,14 +134,6 @@ export function FacultySlots({ profile }: { profile: UserProfile }) {
             },
           ]}
         />
-        {tab === "slots" ? (
-          <Button
-            title="Add counselling slot"
-            variant="accent"
-            icon="add-circle-outline"
-            onPress={() => router.push("/slots/new")}
-          />
-        ) : null}
       </View>
       {tab === "requests" ? (
         <FlatList
@@ -153,14 +146,14 @@ export function FacultySlots({ profile }: { profile: UserProfile }) {
                 <View style={styles.row}>
                   <Button
                     title="Reject"
-                    variant="danger"
+                    variant="secondary"
                     style={styles.flex}
                     disabled={!!deciding}
                     onPress={() => decide(item, false)}
                   />
                   <Button
                     title="Approve"
-                    variant="accent"
+                    variant="primary"
                     style={styles.flex}
                     loading={deciding === item.id}
                     disabled={!!deciding}
@@ -183,12 +176,47 @@ export function FacultySlots({ profile }: { profile: UserProfile }) {
           data={slots}
           keyExtractor={(s) => s.id}
           contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            <HeroCard
+              accent
+              eyebrow="Your office hours"
+              title="Counselling"
+              value={String(slots.filter((x) => x.status === "open").length)}
+              valueLabel="open slots"
+              stats={[
+                {
+                  label: "Booked",
+                  value: String(
+                    slots.filter((x) => x.status === "booked").length,
+                  ),
+                  icon: "checkmark-circle-outline",
+                },
+                {
+                  label: "Pending",
+                  value: String(pending.length),
+                  icon: "hourglass-outline",
+                },
+                {
+                  label: "Decided",
+                  value: String(decided.length),
+                  icon: "mail-open-outline",
+                },
+              ]}
+            >
+              <Button
+                title="Add counselling slot"
+                variant="secondary"
+                icon="add"
+                onPress={() => router.push("/slots/new")}
+              />
+            </HeroCard>
+          }
           renderItem={({ item }) => (
             <SlotCard slot={item}>
               {item.status === "open" ? (
                 <Button
                   title="Delete slot"
-                  variant="danger"
+                  variant="secondary"
                   icon="trash-outline"
                   onPress={() => setToDelete(item)}
                 />

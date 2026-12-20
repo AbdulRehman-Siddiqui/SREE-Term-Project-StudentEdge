@@ -6,6 +6,7 @@ import {
   ConfirmDialog,
   EmptyState,
   ErrorState,
+  HeroCard,
   Input,
   LoadingState,
   SegmentedControl,
@@ -119,6 +120,33 @@ export function StudentSlots({ profile }: { profile: UserProfile }) {
   else if (view === "slots")
     body = (
       <FlatList
+        ListHeaderComponent={
+          <HeroCard
+            eyebrow="Office hours · Mon–Fri"
+            title="Book time with a teacher"
+            value={String(slots.length)}
+            valueLabel={slots.length === 1 ? "open slot" : "open slots"}
+            stats={[
+              {
+                label: "Pending",
+                value: String(pendingCount),
+                icon: "hourglass-outline",
+              },
+              {
+                label: "Approved",
+                value: String(
+                  requests.filter((r) => r.status === "approved").length,
+                ),
+                icon: "checkmark-circle-outline",
+              },
+              {
+                label: "Teachers",
+                value: String(new Set(slots.map((x) => x.facultyId)).size),
+                icon: "school-outline",
+              },
+            ]}
+          />
+        }
         data={slots}
         keyExtractor={(s) => s.id}
         contentContainerStyle={styles.list}
@@ -163,7 +191,7 @@ export function StudentSlots({ profile }: { profile: UserProfile }) {
             {item.status === "pending" ? (
               <Button
                 title="Withdraw request"
-                variant="danger"
+                variant="secondary"
                 onPress={() => setToWithdraw(item)}
               />
             ) : null}

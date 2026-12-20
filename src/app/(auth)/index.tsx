@@ -33,12 +33,12 @@ export default function SignInScreen() {
     <View style={styles.fill}>
       <View style={[styles.hero, { paddingTop: insets.top + spacing.xxl }]}>
         <View style={styles.logo}>
-          <Icon name="school" size={36} color="primary" />
+          <Icon name="school" size={24} color="textOnPrimary" />
         </View>
-        <AppText variant="title" color="textOnPrimary">
+        <AppText variant="title">
           Student-Edge
         </AppText>
-        <AppText color="primaryLight" align="center">
+        <AppText color="textMuted" align="center">
           Referrals, mentorship, CVs, lost & found and counselling for UCP.
         </AppText>
       </View>
@@ -100,19 +100,16 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.background },
   hero: {
-    backgroundColor: colors.primary,
     alignItems: 'center',
     paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.xxl,
-    gap: spacing.sm,
-    borderBottomLeftRadius: radius.lg,
-    borderBottomRightRadius: radius.lg,
+    paddingBottom: spacing.lg,
+    gap: spacing.xs,
   },
   logo: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    width: 48,
+    height: 48,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,

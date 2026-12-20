@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { AppText, Button, Card, goBack, Input, Screen, SegmentedControl, TopBar, useToast } from '../../../components';
@@ -11,7 +12,8 @@ import { colors, radius, spacing } from '../../../theme';
 export default function ReportItemScreen() {
   const profile = useProfile();
   const toast = useToast();
-  const [draft, setDraft] = useState<ItemDraft>({ kind: null, description: '', location: '', photoUri: null });
+  const { kind: kindParam } = useLocalSearchParams<{ kind?: string }>();
+  const [draft, setDraft] = useState<ItemDraft>({ kind: kindParam === 'lost' || kindParam === 'found' ? kindParam : null, description: '', location: '', photoUri: null });
   const [errors, setErrors] = useState<ItemErrors>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
