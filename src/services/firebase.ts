@@ -6,7 +6,7 @@ import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 import { connectStorageEmulator, getStorage } from 'firebase/storage';
 import { Platform } from 'react-native';
-import { EMULATOR_HOST, firebaseConfig, USE_EMULATORS } from './config';
+import { EMULATE, EMULATOR_HOST, firebaseConfig } from './config';
 
 const firstInit = getApps().length === 0;
 export const app = firstInit ? initializeApp(firebaseConfig) : getApp();
@@ -27,9 +27,10 @@ export const db = getFirestore(app);
 export const storage = getStorage(app);
 export const functions = getFunctions(app);
 
-if (USE_EMULATORS && firstInit) {
-  connectAuthEmulator(auth, `http://${EMULATOR_HOST}:9099`, { disableWarnings: true });
-  connectFirestoreEmulator(db, EMULATOR_HOST, 8080);
-  connectFunctionsEmulator(functions, EMULATOR_HOST, 5001);
-  connectStorageEmulator(storage, EMULATOR_HOST, 9199);
+// Each service is connected to its emulator only when its switch in .env says so.
+if (firstInit) {
+  if (EMULATE.auth) connectAuthEmulator(auth, `http://${EMULATOR_HOST}:9099`, { disableWarnings: true });
+  if (EMULATE.firestore) connectFirestoreEmulator(db, EMULATOR_HOST, 8080);
+  if (EMULATE.functions) connectFunctionsEmulator(functions, EMULATOR_HOST, 5001);
+  if (EMULATE.storage) connectStorageEmulator(storage, EMULATOR_HOST, 9199);
 }

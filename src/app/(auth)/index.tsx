@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button, Card, Icon, Screen, useToast } from '../../components';
 import { useAuth } from '../../features/auth/AuthProvider';
 import { DEV_ACCOUNTS, devSignInWithMicrosoft, signInWithMicrosoft } from '../../services/auth';
-import { DEV_MODE } from '../../services/config';
+import { DEV_SIGN_IN_AVAILABLE } from '../../services/config';
 import { friendlyError } from '../../services/errors';
 import { colors, radius, spacing } from '../../theme';
 
@@ -71,7 +71,7 @@ export default function SignInScreen() {
           <Button title="Alumni sign in" variant="ghost" disabled={!!busy} onPress={() => router.push('/alumni-sign-in')} />
         </Card>
 
-        {DEV_MODE ? (
+        {DEV_SIGN_IN_AVAILABLE ? (
           <Card highlight="accent">
             <AppText variant="subheading">Dev mode: test UCP accounts</AppText>
             <AppText variant="caption" color="textMuted">
