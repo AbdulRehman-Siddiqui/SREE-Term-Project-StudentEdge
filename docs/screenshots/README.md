@@ -54,3 +54,43 @@ To reproduce, run the emulators, the seed scripts and the web app, then `node sc
 2. **Item detail:** v1.0 has no separate item screen. Each card in the list shows the full item (photo, kind, status, description, location, reporter).
 3. **Faculty list:** v1.0 has no separate faculty directory. Students pick a teacher through the open-slots list, which names the teacher on every slot.
 4. **Item photos:** they are generated placeholder images, not real photos. The upload path is the same Firebase Storage flow the app uses.
+
+## v1.0 coverage check (Phase 2, 2026-12-20)
+
+All 10 v1.0 stories have at least one clear, fully loaded screenshot with clean demo data:
+
+| Story | Screenshots |
+|---|---|
+| STUD-1 | 3 |
+| STUD-2 | 3 |
+| STUD-3 | 1 |
+| STUD-4 | 3 |
+| STUD-9 | 2 |
+| STUD-5 | 3 |
+| STUD-6 | 3, including the PDF |
+| STUD-7 | 6 |
+| STUD-8 | 2 |
+| STUD-10 | 3 |
+
+None were missing or poor, so none were retaken. `all-screens.png` is the contact sheet.
+
+## Phase 2 screenshots (`phase2/`)
+
+| File | Story | Shows |
+|---|---|---|
+| `10-ai-suggestions.png` | STUD-11 | Improve with AI: real Gemini rewrites, before/after per field |
+| `11-ai-suggestions-tips.png` | STUD-11 | Experience suggestion, tips card, Apply / Ask again |
+| `12-ai-unavailable-error.png` | STUD-11 | AI service unreachable: "AI suggestions are unavailable right now. Your CV is unchanged." with Continue with my CV and Try again |
+| `13-preview-after-continue.png` | STUD-11 | The preview opened through "Continue with my CV": the unchanged template CV |
+| `14-preview-after-continue-bottom.png` | STUD-11 | The same preview, scrolled down: Improve with AI, Save as PDF and Edit still available |
+| `15-exported-cv.pdf`, `15-exported-pdf.png` | STUD-11 | The exported PDF of the same CV, made with the app's template functions (see note 1) |
+| `20-report-user-screen.png` | STUD-12 | Report screen after the refactor (rules from the moderation service) |
+| `21-report-duplicate-refused.png` | STUD-12 | A second report by the same reporter is refused by the service |
+| `22-admin-reports-3-reporters.png` | STUD-12 | Admin Moderation: Hina Raza escalated at 3 distinct reporters |
+| `23-dismiss-confirmation.png` | STUD-12 | The dismiss confirmation dialog |
+| `24-report-dismissed.png` | STUD-12 | After confirming: "Report dismissed.", and the queue is empty |
+
+**Retaking them:**
+1. Seed the emulators with `SEED_PROJECT=<emulator project>` for `scripts/seed.mjs` and `scripts/screenshots/seed-*.mjs`.
+2. Run `seed-phase2-cv.mjs <project>`.
+3. Run `capture-phase2-ai.mjs <appUrl>` and `capture-phase2-moderation.mjs '<ids json>' <appUrl>`.
