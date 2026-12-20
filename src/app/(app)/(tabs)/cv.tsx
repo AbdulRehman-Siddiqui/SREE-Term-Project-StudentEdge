@@ -73,6 +73,9 @@ export default function CvTab() {
         ) : (
           <Button title="Start CV builder" icon="sparkles-outline" onPress={() => router.push('/cv/edit')} />
         )}
+        {cv ? (
+          <Button title="Improve with AI" variant="accent" icon="sparkles" onPress={() => router.push('/cv/ai')} />
+        ) : null}
         <Card style={styles.group}>
           {SECTIONS.map((s, i) => {
             const ok = !!a && s.done(a);
@@ -90,7 +93,7 @@ export default function CvTab() {
           })}
         </Card>
         <AppText variant="caption" color="textMuted" align="center">
-          One fixed, single-column template so recruiters’ systems can read it. No phone numbers.
+          One fixed, single-column template so recruiters’ systems can read it. AI only rewords your own text. No phone numbers.
         </AppText>
       </Screen>
     );
@@ -98,7 +101,7 @@ export default function CvTab() {
 
   return (
     <>
-      <TopBar title="My CV" subtitle="Guided form · fixed template" />
+      <TopBar title="My CV" subtitle="Guided form · AI suggestions" />
       {body}
     </>
   );

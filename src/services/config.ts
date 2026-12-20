@@ -59,4 +59,5 @@ export const microsoftConfig = {
 export const UCP_EMAIL_DOMAIN = 'ucp.edu.pk';
 
 /** FastAPI AI service. 10.0.2.2 reaches the PC from the Android emulator; a real phone needs the PC's LAN IP. */
-export const AI_SERVICE_URL = env.EXPO_PUBLIC_AI_SERVICE_URL || (Platform.OS === 'android' ? 'http://10.0.2.2:8000' : 'http://127.0.0.1:8000');
+const aiUrl = env.EXPO_PUBLIC_AI_SERVICE_URL || 'http://10.0.2.2:8000';
+export const AI_SERVICE_URL = Platform.OS === 'android' ? aiUrl : aiUrl.replace('10.0.2.2', '127.0.0.1');
