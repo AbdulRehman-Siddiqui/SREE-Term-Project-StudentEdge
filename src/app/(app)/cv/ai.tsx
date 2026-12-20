@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { AiThinking, AppText, Button, Card, EmptyState, ErrorState, goBack, HeroCard, Icon, LoadingState, Screen, StatusChip, TopBar, useToast } from '../../../components';
+import { AiThinking, AppText, Button, Card, EmptyState, goBack, HeroCard, Icon, LoadingState, Screen, StatusChip, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import { applyChanges, hasTextToImprove, listChanges, type CvChange } from '../../../features/cv/ai';
+import { AI_FALLBACK_ROUTE, AI_UNAVAILABLE_MESSAGE, AiUnavailableError } from '../../../features/cv/aiFallback';
 import type { CvAnswers } from '../../../features/cv/types';
 import { suggestCvImprovements } from '../../../services/ai';
 import { loadCv, saveCv } from '../../../services/cv';
@@ -42,7 +43,9 @@ export default function CvAiScreen() {
         setAccepted(new Set(changes.map((c) => c.id)));
         setState({ kind: 'ready', answers: stored.answers, changes, tips: s.tips });
       } catch (e) {
-        if (live) setState({ kind: 'error', message: friendlyError(e, 'AI suggestions failed. Try again.') });
+        // Whatever went wrong, the student sees one calm message; the technical reason stays in the console.
+        if (!(e instanceof AiUnavailableError)) console.warn('[AI] suggestions unavailable:', e);
+        if (live) setState({ kind: 'error', message: AI_UNAVAILABLE_MESSAGE });
       }
     })();
     return () => {
@@ -75,7 +78,27 @@ export default function CvAiScreen() {
 
   const body = (() => {
     if (state.kind === 'loading') return state.message.startsWith('Gemini') ? <AiThinking /> : <LoadingState message={state.message} />;
-    if (state.kind === 'error') return <ErrorState message={state.message} onRetry={() => setAttempt((n) => n + 1)} />;
+    if (state.kind === 'error')
+      return (
+        <View style={styles.fallback}>
+          <View style={styles.fallbackIcon}>
+            <Icon name="cloud-offline-outline" size={30} color="primary" />
+          </View>
+          <AppText variant="heading" align="center">
+            Your CV is safe
+          </AppText>
+          <AppText variant="body" color="textMuted" align="center">
+            {state.message}
+          </AppText>
+          <View style={styles.fallbackActions}>
+            <Button title="Continue with my CV" icon="document-text-outline" onPress={() => router.replace(AI_FALLBACK_ROUTE)} />
+            <Button title="Try again" variant="secondary" icon="refresh" onPress={() => setAttempt((n) => n + 1)} />
+          </View>
+          <AppText variant="caption" color="textMuted" align="center">
+            You can still edit your CV and save it as a PDF.
+          </AppText>
+        </View>
+      );
     if (state.kind === 'empty')
       return (
         <EmptyState
@@ -172,5 +195,8 @@ const styles = StyleSheet.create({
   change: { gap: spacing.sm, borderWidth: 1.5, borderColor: colors.border },
   changeOn: { borderColor: colors.primary, backgroundColor: colors.surface },
   before: { textDecorationLine: 'line-through', textDecorationColor: colors.borderStrong },
+  fallback: { flex: 1, padding: spacing.xl, gap: spacing.md, justifyContent: 'center' },
+  fallbackIcon: { alignSelf: 'center', width: 64, height: 64, borderRadius: radius.lg, backgroundColor: colors.tintPurple, alignItems: 'center', justifyContent: 'center' },
+  fallbackActions: { gap: spacing.sm, marginTop: spacing.sm },
   tips: { gap: spacing.sm, backgroundColor: colors.tintAmber, borderRadius: radius.lg },
 });
