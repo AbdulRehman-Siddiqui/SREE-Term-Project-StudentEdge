@@ -1,12 +1,14 @@
 // Adds "I'm interested" responses from the demo students to the demo alumnus's posts.
 import { createRequire } from 'node:module';
+// Emulator project to seed (the emulator host variables keep this off the real project).
+const PROJECT = process.env.SEED_PROJECT || 'demo-studentedge';
 process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
 process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';
 const require = createRequire(new URL('../../functions/package.json', import.meta.url));
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore, Timestamp } = require('firebase-admin/firestore');
-initializeApp({ projectId: 'demo-studentedge' });
+initializeApp({ projectId: PROJECT });
 const db = getFirestore();
 const alum = await getAuth().getUserByEmail('alumnus.demo@example.com');
 const posts = (await db.collection('posts').where('authorId', '==', alum.uid).get()).docs;

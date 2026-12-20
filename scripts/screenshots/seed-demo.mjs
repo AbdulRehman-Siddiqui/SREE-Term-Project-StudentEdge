@@ -6,6 +6,8 @@ import { createRequire } from 'node:module';
 import { initializeApp as initClient } from 'firebase/app';
 import { connectAuthEmulator, getAuth as clientAuth, OAuthProvider, signInWithCredential, signInWithEmailAndPassword } from 'firebase/auth';
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
+// Emulator project to seed (the emulator host variables keep this off the real project).
+const PROJECT = process.env.SEED_PROJECT || 'demo-studentedge';
 
 process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
 process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';
@@ -15,12 +17,12 @@ const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore, Timestamp } = require('firebase-admin/firestore');
 const { getStorage } = require('firebase-admin/storage');
-const BUCKET = 'demo-studentedge.appspot.com';
-initializeApp({ projectId: 'demo-studentedge', storageBucket: BUCKET });
+const BUCKET = `${PROJECT}.appspot.com`;
+initializeApp({ projectId: PROJECT, storageBucket: BUCKET });
 const db = getFirestore();
 const ts = (minsAgo) => Timestamp.fromMillis(Date.now() - minsAgo * 60000);
 
-const cfg = { apiKey: 'demo-api-key', projectId: 'demo-studentedge', appId: '1:0:web:0' };
+const cfg = { apiKey: 'demo-api-key', projectId: PROJECT, appId: '1:0:web:0' };
 async function client(name, email, password) {
   const app = initClient(cfg, email);
   const auth = clientAuth(app);

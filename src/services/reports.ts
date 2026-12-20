@@ -1,9 +1,10 @@
 import { collection, onSnapshot, orderBy, query, where, type QueryDocumentSnapshot } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
+import { countDistinctReporters } from '../features/moderation/moderationService';
 import type { ReportCaseView, ReportReason } from '../features/reports/types';
 import { db, functions } from './firebase';
 
-/** Sends a report. The server applies the once-per-reporter and 3-reporter rules. */
+/** Sends a report. The server applies the moderation service rules (once per reporter, 3-reporter escalation). */
 export async function reportUser(targetId: string, reason: ReportReason, details: string) {
   await httpsCallable(functions, 'reportUser')({ targetId, reason, details });
 }
@@ -19,7 +20,7 @@ function toView(d: QueryDocumentSnapshot): ReportCaseView {
     targetName: x.targetName,
     targetRole: x.targetRole,
     status: x.status,
-    reporterCount: new Set<string>(x.reporterIds ?? []).size - (x.dismissedAtCount ?? 0),
+    reporterCount: countDistinctReporters({ reporterIds: x.reporterIds ?? [], dismissedAtCount: x.dismissedAtCount ?? 0 }),
     reasons: ((x.reasons ?? []) as { reason: string; details: string; at: { toMillis(): number } }[])
       .map((r) => ({ reason: r.reason, details: r.details, at: r.at?.toMillis?.() ?? 0 }))
       .sort((a, b) => b.at - a.at),

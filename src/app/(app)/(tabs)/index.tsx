@@ -16,6 +16,7 @@ import { useProfile } from "../../../features/auth/AuthProvider";
 import { firstName } from "../../../features/auth/name";
 import { ROLE_LABELS } from "../../../features/auth/types";
 import { PostCard } from "../../../features/posts/PostCard";
+import { canReport } from "../../../features/moderation/moderationService";
 import { ReportButton } from "../../../features/reports/ReportButton";
 import type { Post, PostType } from "../../../features/posts/types";
 import { friendlyError } from "../../../services/errors";
@@ -225,7 +226,7 @@ export default function FeedScreen() {
                   onPress={() => setToDelete(item)}
                   style={styles.delete}
                 />
-              ) : profile.role !== "admin" ? (
+              ) : canReport({ viewerId: profile.uid, viewerRole: profile.role, targetId: item.authorId }).ok ? (
                 <ReportButton userId={item.authorId} name={item.authorName} />
               ) : null
             }
