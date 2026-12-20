@@ -113,6 +113,18 @@ flowchart LR
 - Business rules (roll numbers, OTP, 3-reporter escalation, slots, CV template) are pure TypeScript in `src/features/*/rules/`. They are unit-tested and compiled into the Cloud Functions too, so the app and the server share them.
 - Firestore and Storage security rules enforce roles and ownership on the server.
 
+## Free tier checklist
+
+This project must never need a billing account.
+
+- [ ] The Firebase project is on the **Spark (free) plan** only.
+- [ ] **No billing account** is linked to the Firebase / Google Cloud project.
+- [ ] **Gemini API free tier only**: the AI Studio key is from a project with no billing.
+- [ ] `EXPO_PUBLIC_EMULATE_STORAGE=true` and `EXPO_PUBLIC_EMULATE_FUNCTIONS=true` stay on: online Storage and Functions need the paid plan.
+- [ ] Nothing is deployed except Firestore rules and indexes (`npm run deploy:firestore`). There is no deploy setup for Functions, Storage or the AI service.
+
+What runs for real and what runs on the emulator is explained in [docs/current-setup.md](docs/current-setup.md).
+
 ## Requirements
 
 - Node.js 22 or newer (developed on Node 24) and npm
@@ -214,7 +226,7 @@ Pure rule files in `src/features/*/rules/` are compiled into the Cloud Functions
 
 ## Production notes
 
-- Set `EXPO_PUBLIC_DEV_MODE=false`, `EXPO_PUBLIC_USE_EMULATORS=false` and the real Firebase config in `.env`.
+- Set `EXPO_PUBLIC_DEV_MODE=false` and fill the real Firebase config in `.env`. Auth and Firestore then use the real project; Storage and Functions stay on the emulator (free-tier rule, see docs/current-setup.md).
 - Register an Entra ID (Azure AD) app for UCP, add the redirect URI `studentedge://auth`, enable the Microsoft provider in Firebase Auth and set `EXPO_PUBLIC_MS_CLIENT_ID` / `EXPO_PUBLIC_MS_TENANT_ID`.
 - Plug an email provider into `functions/src/email.ts` (production sending is deliberately not configured; it fails with a clear error).
 - Set `ADMIN_EMAILS` for Cloud Functions (comma separated).
