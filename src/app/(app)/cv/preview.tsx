@@ -56,6 +56,7 @@ export default function CvPreviewScreen() {
     body = (
       <Screen scroll>
         <CvView cv={cv} onEditSection={(key) => router.push({ pathname: '/cv/edit', params: { section: key, from: 'preview' } })} />
+        <Button title="Improve with AI" variant="accent" icon="sparkles" onPress={() => router.push('/cv/ai')} />
         <Button title="Save as PDF" icon="download-outline" loading={exporting} onPress={exportPdf} />
         <Button title="Edit all answers" variant="secondary" icon="create-outline" onPress={() => router.push({ pathname: '/cv/edit', params: { from: 'preview' } })} />
       </Screen>
