@@ -1,6 +1,6 @@
 # Student-Edge AI service (FastAPI)
 
-A small local service for upcoming AI features. Right now it only checks who is signed in. It runs on your computer only: this repo has no deployment setup for it, on purpose (free-tier rule).
+A small local service for the AI CV suggestions (Gemini, free tier). It runs on your computer only: this repo has no deployment setup for it, on purpose (free-tier rule).
 
 ## Run
 
@@ -21,6 +21,9 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 - `GET /health` needs no sign-in. It shows the project, whether Auth and Firestore are real or emulated, and whether a Gemini key is set. It never shows the key.
 - `GET /me` needs `Authorization: Bearer <Firebase ID token>`. It returns the signed-in user's uid and email.
+- `POST /cv/suggest` needs the token. It takes the CV text (no contact details) and returns reworded `summary`, `projects` and `experience` plus up to 3 `tips`. Limit: 10 requests per student per hour.
+
+Tests: `.venv\Scripts\python -m pytest -q` (Gemini is faked, so they use no quota).
 
 ## Real or emulator
 

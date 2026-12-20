@@ -8,10 +8,21 @@ accepts the Auth emulator's unsigned tokens instead, so the same code works in b
 import firebase_admin
 from fastapi import Header, HTTPException, status
 from firebase_admin import auth as fb_auth
+from firebase_admin import credentials
+from google.auth.credentials import AnonymousCredentials
 
 from .settings import settings
 
-_app = firebase_admin.initialize_app(options={"projectId": settings.firebase_project_id})
+
+
+class _NoKey(credentials.Base):
+    """Checking ID tokens only needs Google's public keys, so no service-account key is used."""
+
+    def get_credential(self):
+        return AnonymousCredentials()
+
+
+_app = firebase_admin.initialize_app(_NoKey(), options={"projectId": settings.firebase_project_id})
 
 
 def verify_bearer_token(authorization: str | None = Header(default=None)) -> dict:
