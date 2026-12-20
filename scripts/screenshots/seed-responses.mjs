@@ -1,9 +1,12 @@
 // Adds lost & found responses through the client SDK (so Firestore rules are exercised):
 // Ayesha found Bilal's lost calculator, Hina says it is hers, and Hina says Dr. Sara's found bottle is hers.
 // Also checks the rules: both response types are allowed, bad ids and own-item responses are refused.
+import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, OAuthProvider, signInWithCredential } from 'firebase/auth';
 import { collection, connectFirestoreEmulator, deleteDoc, doc, getDocs, getFirestore, query, serverTimestamp, setDoc } from 'firebase/firestore';
-const cfg = { apiKey: 'demo-api-key', projectId: 'demo-studentedge', appId: '1:0:web:0' };
+// Emulator project to seed (the emulator host variables keep this off the real project).
+const PROJECT = process.env.SEED_PROJECT || 'demo-studentedge';
+const cfg = { apiKey: 'demo-api-key', projectId: PROJECT, appId: '1:0:web:0' };
 async function client(email, name) {
   const app = initializeApp(cfg, email); const auth = getAuth(app); connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   const db = getFirestore(app); connectFirestoreEmulator(db, '127.0.0.1', 8080);
