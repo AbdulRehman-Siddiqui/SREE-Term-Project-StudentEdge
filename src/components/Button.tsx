@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, sizes, spacing, typography } from '../theme';
+import { colors, radius, shadow, sizes, spacing, typography } from '../theme';
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
 
@@ -18,10 +18,10 @@ export interface ButtonProps {
 
 const palette: Record<ButtonVariant, { bg: string; fg: keyof typeof colors; border: string }> = {
   primary: { bg: colors.primary, fg: 'textOnPrimary', border: colors.primary },
-  secondary: { bg: colors.surface, fg: 'primary', border: colors.primary },
+  secondary: { bg: colors.surface, fg: 'text', border: colors.border }, // shadcn 'outline'
   accent: { bg: colors.accent, fg: 'text', border: colors.accent },
-  danger: { bg: colors.surface, fg: 'danger', border: colors.danger },
-  ghost: { bg: 'transparent', fg: 'primary', border: 'transparent' },
+  danger: { bg: colors.danger, fg: 'textOnPrimary', border: colors.danger }, // shadcn 'destructive'
+  ghost: { bg: 'transparent', fg: 'text', border: 'transparent' },
 };
 
 /** 48px high, 12px radius button. */
@@ -37,7 +37,8 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       onPress={inactive ? undefined : onPress}
       style={({ pressed }) => [
         styles.base,
-        { backgroundColor: p.bg, borderColor: p.border, opacity: inactive ? 0.55 : pressed ? 0.85 : 1 },
+        { backgroundColor: pressed && variant === 'ghost' ? colors.muted : p.bg, borderColor: p.border, opacity: inactive ? 0.5 : pressed ? 0.9 : 1 },
+        variant !== 'ghost' && shadow,
         style,
       ]}
     >
@@ -45,7 +46,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
         <ActivityIndicator color={colors[p.fg]} />
       ) : (
         <View style={styles.row}>
-          {icon ? <Icon name={icon} size={18} color={p.fg} /> : null}
+          {icon ? <Icon name={icon} size={16} color={p.fg} /> : null}
           <AppText variant="button" color={p.fg} style={typography.button}>
             {title}
           </AppText>
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
   base: {
     height: sizes.buttonHeight,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',

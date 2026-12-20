@@ -8,13 +8,15 @@ export const fonts = {
   bold: 'Inter_700Bold',
 } as const;
 
+/** Tight, shadcn-like scale: semibold headings with negative tracking, 14px body. */
 export const typography = {
-  title: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 32 },
-  heading: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 26 },
-  subheading: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22 },
-  body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
-  bodyMedium: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 22 },
-  caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
+  display: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 44, letterSpacing: -1.2 }, // hero numbers
+  title: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, letterSpacing: -0.7 },
+  heading: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 24, letterSpacing: -0.3 },
+  subheading: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22, letterSpacing: -0.2 },
+  body: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
+  bodyMedium: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 21 },
+  caption: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16 },
   label: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
-  button: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 20 },
+  button: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20 },
 } satisfies Record<string, TextStyle>;

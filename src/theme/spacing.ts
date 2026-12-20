@@ -11,9 +11,11 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 8,
-  md: 12, // buttons, inputs, cards
-  lg: 16,
+  sm: 8, // badges, chips
+  md: 12, // buttons, inputs
+  lg: 16, // cards
+  xl: 20, // stat tiles
+  xxl: 24, // hero cards, dialogs, tab bar
   pill: 999,
 } as const;
 
@@ -21,5 +23,6 @@ export const sizes = {
   buttonHeight: 48,
   inputHeight: 48,
   topBarHeight: 56,
+  tabBarHeight: 64,
   iconButton: 40,
 } as const;

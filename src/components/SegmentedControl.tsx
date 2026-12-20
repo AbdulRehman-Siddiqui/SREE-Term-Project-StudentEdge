@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { colors, radius, spacing } from '../theme';
 import { AppText } from './AppText';
 
@@ -7,6 +7,7 @@ export interface SegmentOption<T extends string> {
   label: string;
 }
 
+/** Row of pill filters; the active pill is filled brand purple. */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -19,7 +20,13 @@ export function SegmentedControl<T extends string>({
   accessibilityLabel?: string;
 }) {
   return (
-    <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.wrap}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={accessibilityLabel}
+    >
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -31,24 +38,27 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(o.value)}
             style={[styles.item, active && styles.active]}
           >
-            <AppText variant="label" color={active ? 'textOnPrimary' : 'primary'}>
+            <AppText variant="label" color={active ? 'textOnPrimary' : 'text'}>
               {o.label}
             </AppText>
           </Pressable>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    flexDirection: 'row',
-    backgroundColor: colors.primaryLight,
-    borderRadius: radius.md,
-    padding: spacing.xs,
-    gap: spacing.xs,
+  wrap: { flexDirection: 'row', gap: spacing.sm },
+  item: {
+    height: 36,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  item: { flex: 1, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  active: { backgroundColor: colors.primary },
+  active: { backgroundColor: colors.primary, borderColor: colors.primary },
 });
