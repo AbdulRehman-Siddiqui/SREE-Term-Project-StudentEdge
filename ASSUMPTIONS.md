@@ -107,3 +107,19 @@ Every decision made while building v1.0 without further input, grouped by area.
 
 - Jest unit tests cover the required areas (roll numbers, OTP, 3-reporter escalation, CV template) plus role detection, passwords, post, item, slot and request rules, phone masking, CV HTML and error messages.
 - Firestore and Storage rules were checked with throwaway end-to-end scripts against the emulators during development (item resolve and upload rules, report escalation, counselling transitions). Those scripts are not part of the repo; adding `@firebase/rules-unit-testing` tests is a follow-up.
+
+## After v1.0: UI refresh, interest and lost & found responses
+
+These were added after the `v1.0` tag at the product owner's request, on `feature/STUD-11-ui-refresh-and-responses`. **STUD-11 is an assumed Jira key**: no key was given for this work.
+
+- **Design language:** shadcn/ui-style neutral cards (1px zinc borders, soft shadows, tight Inter type) combined with the reference designs. That means large page titles with no header bar, a purple hero card per tab with a big headline number, soft coloured stat tiles, pill filters and a floating pill tab bar. Faculty get amber in place of purple. Buttons stay 48px high with a 12px radius.
+- **"I'm interested" on posts:** stored in `postInterests/{postId}_{studentId}`. Only students can send one, never on their own post, and they can withdraw it.
+  - Only that student and the post's author can read it.
+  - The alumnus contacts the student by their UCP email (the `mailto:` button). There is still no in-app chat, and phone numbers are never stored.
+- **Lost & found responses:** "I found this" and "This is mine" are two separate responses, because either can apply to any item, lost or found. They are stored in `itemResponses/{itemId}_{uid}_{type}`, so one person can send one of each.
+  - Only open items reported by someone else can get responses, and the reporter is contacted by email.
+  - The reporter still marks the item resolved themselves. Responses do not change the item's status.
+- **Report buttons:** the lost & found hero has "Report lost" and "Report found" buttons, which pre-select the kind, plus a "+" button in the header that stays visible while scrolling.
+- **Profile:** a banner with the programme and intake read from the roll number (for example `L1F21BSCS0001` becomes "BSCS · Fall 2021"), role-based shortcuts, account details and a confirmed sign-out.
+- **Screenshots:** there was no Android device or emulator, so they were taken from the Expo web build with Playwright at 360×800. Item photos are generated placeholders. See `docs/screenshots/README.md`.
+- **Git author:** commits from this point use the author name `abdulrehman`, as requested. Earlier commits keep "Abdur Rehman"; the email is the same, so GitHub links all of them to the same account.
