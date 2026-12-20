@@ -123,3 +123,20 @@ These were added after the `v1.0` tag at the product owner's request, on `featur
 - **Profile:** a banner with the programme and intake read from the roll number (for example `L1F21BSCS0001` becomes "BSCS · Fall 2021"), role-based shortcuts, account details and a confirmed sign-out.
 - **Screenshots:** there was no Android device or emulator, so they were taken from the Expo web build with Playwright at 360×800. Item photos are generated placeholders. See `docs/screenshots/README.md`.
 - **Git author:** commits from this point use the author name `abdulrehman`, as requested. Earlier commits keep "Abdur Rehman"; the email is the same, so GitHub links all of them to the same account.
+
+## Phase 2 (STUD-11, STUD-12), recorded 2026-12-20
+
+- **No pull requests:** the GitHub CLI was installed, but `gh auth status` reports no login, and signing in needs the account owner in a browser. Each branch was pushed and **squash-merged into `main` locally**, then `main` was pushed. Each PR description is saved in `docs/phase2/pr/` and also used as the squash commit message. A PR can't be opened afterwards, because the branches are already in `main`. The architecture branch was merged with `--no-ff`.
+- **GitHub release:** not created, for the same reason (no `gh` login). The `v1.0` tag is unchanged (`251c8ab`).
+- **PDF evidence:** the web build's Save as PDF opens the browser print dialog, which a script can't drive. The PDFs are printed by Chromium from the app's own `buildCv` and `renderCvHtml` functions, using the same saved CV.
+- **Screenshot environment:** all Phase 2 screenshots come from the Expo web build at a 360×800 phone viewport.
+  - **Emulators:** Auth and Firestore are on the emulators under the real project ID, because the test student needs the dev Microsoft sign-in, which only the Auth emulator accepts.
+  - **AI suggestions:** these come from the real Gemini free tier.
+- **"AI service unreachable":** simulated by blocking requests to port 8000 inside the test browser only, so the running service wasn't touched.
+- **Clean sample data:** the typos ("Campus bus trackr,", "WEb development") were in a CV typed by hand into the emulator, not in any seed script. `scripts/screenshots/seed-phase2-cv.mjs` now seeds a clean CV. Its sentences are correct but plain, so the AI has something to polish.
+- **Seed scripts:** they take the emulator project from `SEED_PROJECT` (default `demo-studentedge`). They still write only to the emulators. `seed-responses.mjs` was missing an `initializeApp` import, which is now fixed.
+- **STUD-12, report rules now checked on the server too:** `validateReport` now also runs in the `reportUser` Cloud Function. The server therefore also rejects "Other" without details and details containing phone numbers. Before, only the report screen checked these. This can't be triggered through the app, because the screen blocks it first.
+- **STUD-12, check order:** `canReport` checks an admin target, then an admin reporter, then a self-report, the same order as the original Cloud Function.
+- **STUD-12, Report button:** `canReport` now decides whether the button is shown on Lost & Found too. Admins never see that tab, so nothing visible changes.
+- **AI service, quota errors:** a 429 from the main Gemini model now goes straight to `gemini-flash-lite-latest`, which has its own free quota.
+- **"Architecture v2.0 planned":** drawn from the code on `main` as it is now. Nothing in it is unbuilt.
