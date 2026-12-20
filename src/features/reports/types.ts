@@ -1,7 +1,6 @@
-import type { ReportStatus } from './rules/escalation';
+import type { ReportStatus } from '../moderation/moderationService';
 
-export const REPORT_REASONS = ['Spam', 'Harassment', 'Fake referral or offer', 'Inappropriate content', 'Other'] as const;
-export type ReportReason = (typeof REPORT_REASONS)[number];
+export { REPORT_REASONS, type ReportReason } from '../moderation/moderationService';
 
 /** What the admin sees for an escalated case. Reporter identities are not shown. */
 export interface ReportCaseView {

@@ -15,6 +15,7 @@ import {
 } from "../../../components";
 import { useProfile } from "../../../features/auth/AuthProvider";
 import { ItemCard } from "../../../features/items/ItemCard";
+import { canReport } from "../../../features/moderation/moderationService";
 import { ReportButton } from "../../../features/reports/ReportButton";
 import type { Item, ItemStatus } from "../../../features/items/types";
 import { friendlyError } from "../../../services/errors";
@@ -226,7 +227,7 @@ export default function LostAndFoundScreen() {
                   onPress={() => setToResolve(item)}
                 />
               </>
-            ) : item.reporterId !== profile.uid ? (
+            ) : canReport({ viewerId: profile.uid, viewerRole: profile.role, targetId: item.reporterId }).ok ? (
               <>
                 {!responseBlocker(profile.uid, item) ? (
                   <View style={styles.respond}>

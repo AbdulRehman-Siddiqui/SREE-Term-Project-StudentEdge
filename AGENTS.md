@@ -51,7 +51,7 @@ UCP-only Android app (React Native Expo + TypeScript, Firebase). **No AI feature
 
 ### Architecture
 - All Firebase calls live in `src/services/` (auth, posts, cv, items, slots, reports). Screens never import Firebase directly.
-- Report and 3-distinct-reporter logic stays inside the report feature for now. Do **not** create a moderation service yet (that refactor is STUD-12).
+- Report, 3-distinct-reporter escalation and dismissal rules live only in the moderation service `src/features/moderation/moderationService.ts` (STUD-12). Screens and Cloud Functions call it and hold no report rules.
 - The CV is built by a pure function in `src/features/cv/template.ts` that turns form answers into CV sections. Keep it separate from the UI.
 - Never show phone numbers.
 - Roles: `student`, `alumnus`, `faculty`, `admin`.

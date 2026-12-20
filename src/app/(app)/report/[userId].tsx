@@ -2,8 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { AppText, Button, Card, ChoiceChips, goBack, Input, Screen, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
-import { containsPhoneNumber } from '../../../features/posts/rules/phone';
-import { REPORT_REASONS, type ReportReason } from '../../../features/reports/types';
+import { canReport, REPORT_REASONS, validateReport, type ReportReason } from '../../../features/moderation/moderationService';
 import { friendlyError } from '../../../services/errors';
 import { reportUser } from '../../../services/reports';
 
@@ -16,15 +15,12 @@ export default function ReportUserScreen() {
   const [errors, setErrors] = useState<{ reason?: string; details?: string }>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const self = userId === profile.uid;
+  const self = !canReport({ viewerId: profile.uid, viewerRole: null, targetId: userId }).ok;
 
   async function submit() {
-    const e: typeof errors = {};
-    if (!reason) e.reason = 'Choose a reason.';
-    if (reason === 'Other' && !details.trim()) e.details = 'Tell the admin what happened.';
-    if (containsPhoneNumber(details)) e.details = 'Remove phone numbers.';
-    setErrors(e);
-    if (Object.keys(e).length) return;
+    const v = validateReport({ reporterId: profile.uid, targetId: userId, reason, details });
+    setErrors(v.ok ? {} : { reason: v.errors.reason, details: v.errors.details });
+    if (!v.ok) return;
     setBusy(true);
     setError(null);
     try {

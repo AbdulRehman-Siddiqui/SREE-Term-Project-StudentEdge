@@ -1,49 +1,66 @@
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { addReport, dismissCase, reportFailureMessage, type ReportCase } from '../../src/features/reports/rules/escalation';
-
-const REASONS = ['Spam', 'Harassment', 'Fake referral or offer', 'Inappropriate content', 'Other'];
+import {
+  canDismiss,
+  canModerate,
+  canReport,
+  decideReport,
+  dismiss,
+  reportFailureMessage,
+  validateReport,
+  type ReportCase,
+} from '../../src/features/moderation/moderationService';
 
 async function roleOf(uid: string): Promise<string | null> {
   const snap = await getFirestore().doc(`users/${uid}`).get();
   return (snap.data()?.role as string | undefined) ?? null;
 }
 
-/** A signed-in user reports another user. Escalation uses the report feature's pure rules. */
+/** A signed-in user reports another user. Every rule comes from the moderation service. */
 export const reportUser = onCall(async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Please sign in first.');
   const reporterId = req.auth.uid;
   const targetId = typeof req.data?.targetId === 'string' ? req.data.targetId : '';
-  const reason = typeof req.data?.reason === 'string' ? req.data.reason : '';
-  const details = typeof req.data?.details === 'string' ? req.data.details.trim().slice(0, 500) : '';
-  if (!REASONS.includes(reason)) throw new HttpsError('invalid-argument', 'Choose a reason for the report.');
+  const input = {
+    reporterId,
+    targetId,
+    reason: typeof req.data?.reason === 'string' ? req.data.reason : '',
+    details: typeof req.data?.details === 'string' ? req.data.details : '',
+  };
+  const valid = validateReport(input);
+  if (!valid.ok && valid.errors.reason) throw new HttpsError('invalid-argument', 'Choose a reason for the report.');
 
   const db = getFirestore();
   const targetSnap = await db.doc(`users/${targetId}`).get();
   if (!targetId || !targetSnap.exists) throw new HttpsError('not-found', 'This user no longer exists.');
   const target = targetSnap.data()!;
-  if (target.role === 'admin') throw new HttpsError('failed-precondition', reportFailureMessage('invalid'));
-  if ((await roleOf(reporterId)) === 'admin') throw new HttpsError('failed-precondition', 'Admins handle reports from the Moderation tab.');
+  const allowed = canReport({ viewerId: reporterId, viewerRole: await roleOf(reporterId), targetId, targetRole: target.role });
+  if (!allowed.ok) throw new HttpsError('failed-precondition', allowed.message);
+  if (!valid.ok) throw new HttpsError('invalid-argument', valid.errors.details ?? valid.errors.form ?? 'Check the report and try again.');
 
   const ref = db.doc(`reports/${targetId}`);
   const outcome = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const current = snap.exists ? (snap.data() as ReportCase) : null;
-    const result = addReport(current, targetId, reporterId);
-    if (!result.ok) throw new HttpsError('failed-precondition', reportFailureMessage(result.reason));
-    tx.set(ref, {
-      targetId,
-      targetName: target.displayName ?? 'Unknown',
-      targetRole: target.role ?? 'student',
-      reporterIds: result.case.reporterIds,
-      status: result.case.status,
-      dismissedAtCount: result.case.dismissedAtCount,
-      reasons: FieldValue.arrayUnion({ reason, details, at: Timestamp.now() }),
-      updatedAt: FieldValue.serverTimestamp(),
-      ...(result.escalatedNow ? { escalatedAt: FieldValue.serverTimestamp() } : {}),
-    }, { merge: true });
-    return result;
+    const decision = decideReport(current, targetId, reporterId);
+    if (!decision.ok) throw new HttpsError('failed-precondition', reportFailureMessage(decision.reason));
+    tx.set(
+      ref,
+      {
+        targetId,
+        targetName: target.displayName ?? 'Unknown',
+        targetRole: target.role ?? 'student',
+        reporterIds: decision.case.reporterIds,
+        status: decision.case.status,
+        dismissedAtCount: decision.case.dismissedAtCount,
+        reasons: FieldValue.arrayUnion({ reason: valid.reason, details: valid.details, at: Timestamp.now() }),
+        updatedAt: FieldValue.serverTimestamp(),
+        ...(decision.escalatedNow ? { escalatedAt: FieldValue.serverTimestamp() } : {}),
+      },
+      { merge: true },
+    );
+    return decision;
   });
   if (outcome.escalatedNow) logger.info('Report escalated to admin', { targetId });
   return { status: 'received' };
@@ -52,16 +69,18 @@ export const reportUser = onCall(async (req) => {
 /** Admin dismisses an escalated report. */
 export const dismissReport = onCall(async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Please sign in first.');
-  if ((await roleOf(req.auth.uid)) !== 'admin') throw new HttpsError('permission-denied', 'Only the admin can dismiss reports.');
+  const actorRole = await roleOf(req.auth.uid);
+  const asAdmin = canModerate(actorRole);
+  if (!asAdmin.ok) throw new HttpsError('permission-denied', asAdmin.message);
   const targetId = typeof req.data?.targetId === 'string' ? req.data.targetId : '';
   const db = getFirestore();
   const ref = db.doc(`reports/${targetId}`);
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    if (!snap.exists) throw new HttpsError('not-found', 'Report not found.');
-    const c = snap.data() as ReportCase;
-    if (c.status !== 'escalated') throw new HttpsError('failed-precondition', 'Only escalated reports can be dismissed.');
-    const next = dismissCase(c);
+    const c = snap.exists ? (snap.data() as ReportCase) : null;
+    const allowed = canDismiss({ actorRole, case: c });
+    if (!allowed.ok) throw new HttpsError(c ? 'failed-precondition' : 'not-found', allowed.message);
+    const next = dismiss(c!);
     tx.update(ref, { status: next.status, dismissedAtCount: next.dismissedAtCount, dismissedAt: FieldValue.serverTimestamp(), dismissedBy: req.auth!.uid });
   });
   return { status: 'dismissed' };

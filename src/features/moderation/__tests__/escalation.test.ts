@@ -1,4 +1,5 @@
-import { activeReporterCount, addReport, dismissCase, ESCALATION_THRESHOLD, type ReportCase } from '../rules/escalation';
+// Original STUD-8 escalation tests, unchanged except this import: the rules now live in the moderation service.
+import { countDistinctReporters as activeReporterCount, decideReport as addReport, dismiss as dismissCase, ESCALATION_THRESHOLD, type ReportCase } from '../moderationService';
 
 function report(c: ReportCase | null, reporter: string) {
   const r = addReport(c, 'target', reporter);
