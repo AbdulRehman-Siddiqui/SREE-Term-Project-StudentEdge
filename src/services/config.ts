@@ -8,7 +8,34 @@ const env = process.env;
  * It is on by default so a fresh checkout runs against the Firebase emulators.
  */
 export const DEV_MODE = env.EXPO_PUBLIC_DEV_MODE !== 'false';
-export const USE_EMULATORS = env.EXPO_PUBLIC_USE_EMULATORS !== 'false';
+
+/**
+ * The real Firebase project is used only once its config is filled in .env. Until then every
+ * service runs on the emulator, so a fresh checkout still works.
+ */
+export const HAS_REAL_PROJECT = !!env.EXPO_PUBLIC_FIREBASE_PROJECT_ID && !!env.EXPO_PUBLIC_FIREBASE_API_KEY;
+
+function emulate(value: string | undefined, fallback: boolean): boolean {
+  if (!HAS_REAL_PROJECT) return true;
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return fallback;
+}
+
+/**
+ * One switch per Firebase service (free-tier rule: the project must never need billing).
+ * Auth and Firestore run for real on the free Spark plan. Storage and Cloud Functions need the
+ * paid Blaze plan online, so they stay on the emulator.
+ */
+export const EMULATE = {
+  auth: emulate(env.EXPO_PUBLIC_EMULATE_AUTH, false),
+  firestore: emulate(env.EXPO_PUBLIC_EMULATE_FIRESTORE, false),
+  storage: emulate(env.EXPO_PUBLIC_EMULATE_STORAGE, true),
+  functions: emulate(env.EXPO_PUBLIC_EMULATE_FUNCTIONS, true),
+};
+
+/** The dev-mode test UCP accounts sign in with fake Microsoft tokens, which only the Auth emulator accepts. */
+export const DEV_SIGN_IN_AVAILABLE = DEV_MODE && EMULATE.auth;
 
 /** Android emulators reach the host machine on 10.0.2.2; physical devices need the PC's LAN IP. */
 export const EMULATOR_HOST =
@@ -30,3 +57,7 @@ export const microsoftConfig = {
 };
 
 export const UCP_EMAIL_DOMAIN = 'ucp.edu.pk';
+
+/** FastAPI AI service. 10.0.2.2 reaches the PC from the Android emulator; a real phone needs the PC's LAN IP. */
+const aiUrl = env.EXPO_PUBLIC_AI_SERVICE_URL || 'http://10.0.2.2:8000';
+export const AI_SERVICE_URL = Platform.OS === 'android' ? aiUrl : aiUrl.replace('10.0.2.2', '127.0.0.1');

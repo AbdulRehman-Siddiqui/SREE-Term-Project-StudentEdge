@@ -40,6 +40,10 @@ export const colors = {
   mint: '#0F8A5F',
   pink: '#C2185B',
   overlay: 'rgba(9, 9, 11, 0.5)',
+  // AI features: brand purple blending into a Gemini-like blue and pink.
+  aiBlue: '#4C6FF0',
+  aiPink: '#D9529A',
+  aiGlow: 'rgba(255, 255, 255, 0.22)',
 } as const;
 
 export type ColorName = keyof typeof colors;

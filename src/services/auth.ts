@@ -8,7 +8,7 @@ import {
 import { httpsCallable } from 'firebase/functions';
 import { isUcpEmail } from '../features/auth/rules/role';
 import type { UserProfile } from '../features/auth/types';
-import { DEV_MODE } from './config';
+import { DEV_SIGN_IN_AVAILABLE } from './config';
 import { UserFacingError } from './errors';
 import { auth, functions } from './firebase';
 import { emailFromIdToken, promptMicrosoftSignIn } from './microsoft';
@@ -66,7 +66,7 @@ export const DEV_ACCOUNTS: DevAccount[] = [
  * contacting Microsoft. The emulator accepts an unsigned JSON id token.
  */
 export async function devSignInWithMicrosoft(email: string, name: string): Promise<void> {
-  if (!DEV_MODE) throw new UserFacingError('Test sign-in is only available in dev mode.');
+  if (!DEV_SIGN_IN_AVAILABLE) throw new UserFacingError('Test sign-in only works in dev mode with the Auth emulator.');
   if (!isUcpEmail(email)) throw new UserFacingError(NOT_UCP_ACCOUNT);
   const idToken = JSON.stringify({ sub: `dev-${email}`, email, email_verified: true, name });
   await signInWithCredential(auth, new OAuthProvider('microsoft.com').credential({ idToken }));

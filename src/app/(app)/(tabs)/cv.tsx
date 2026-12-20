@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Button, Card, ErrorState, HeroCard, Icon, LoadingState, Screen, TopBar, type IconName } from '../../../components';
+import { AiButton, AppText, Button, Card, ErrorState, HeroCard, Icon, LoadingState, Screen, TopBar, type IconName } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import { parseSkills } from '../../../features/cv/validation';
 import type { CvAnswers } from '../../../features/cv/types';
@@ -73,6 +73,9 @@ export default function CvTab() {
         ) : (
           <Button title="Start CV builder" icon="sparkles-outline" onPress={() => router.push('/cv/edit')} />
         )}
+        {cv ? (
+          <AiButton title="Improve with AI" subtitle="Gemini polishes your summary and bullet points" onPress={() => router.push('/cv/ai')} />
+        ) : null}
         <Card style={styles.group}>
           {SECTIONS.map((s, i) => {
             const ok = !!a && s.done(a);
@@ -90,7 +93,7 @@ export default function CvTab() {
           })}
         </Card>
         <AppText variant="caption" color="textMuted" align="center">
-          One fixed, single-column template so recruiters’ systems can read it. No phone numbers.
+          One fixed, single-column template so recruiters’ systems can read it. AI only rewords your own text. No phone numbers.
         </AppText>
       </Screen>
     );
@@ -98,7 +101,7 @@ export default function CvTab() {
 
   return (
     <>
-      <TopBar title="My CV" subtitle="Guided form · fixed template" />
+      <TopBar title="My CV" subtitle="Guided form · AI suggestions" />
       {body}
     </>
   );
