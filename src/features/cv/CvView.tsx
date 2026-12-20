@@ -44,7 +44,7 @@ export function CvView({ cv, onEditSection }: { cv: CvDocument; onEditSection?: 
                     {it.heading}
                   </AppText>
                   {it.meta ? (
-                    <AppText variant="caption" style={styles.muted}>
+                    <AppText variant="caption" style={[styles.muted, styles.meta]}>
                       {it.meta}
                     </AppText>
                   ) : null}
@@ -72,6 +72,7 @@ const styles = StyleSheet.create({
   page: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.xl, gap: spacing.xs, ...shadow },
   ink: { color: colors.text },
   muted: { color: colors.textMuted },
+  meta: { flexShrink: 1, maxWidth: '50%', textAlign: 'right' },
   section: { marginTop: spacing.lg, gap: spacing.xs },
   headingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm },
   heading: { letterSpacing: 1 },

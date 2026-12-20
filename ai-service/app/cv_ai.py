@@ -162,7 +162,10 @@ class GeminiClient:
         # Free-tier models are sometimes busy (503) or slow. Try the main model twice, then the lighter one.
         attempts = [self.model, self.model, FALLBACK_MODEL] if self.model != FALLBACK_MODEL else [self.model, self.model]
         r = None
-        for i, model in enumerate(attempts):
+        i = -1
+        while i + 1 < len(attempts):
+            i += 1
+            model = attempts[i]
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
             try:
                 r = httpx.post(url, json=payload, headers={"x-goog-api-key": self.api_key}, timeout=90)
@@ -171,6 +174,10 @@ class GeminiClient:
                 continue
             except httpx.HTTPError as exc:
                 raise AiUnavailable("Could not reach Gemini. Check the computer's internet connection.") from exc
+            if r.status_code == 429 and model != FALLBACK_MODEL:
+                # Free-tier quota is per model: skip straight to the lighter model.
+                attempts[i + 1 :] = [FALLBACK_MODEL]
+                continue
             if r.status_code in (500, 503, 504) and i < len(attempts) - 1:
                 time.sleep(2)
                 continue

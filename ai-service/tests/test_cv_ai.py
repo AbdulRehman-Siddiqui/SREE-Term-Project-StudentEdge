@@ -70,3 +70,27 @@ def test_matches_by_index_never_by_position():
     raw = {"summary": "", "projects": [{"index": 0, "text": "Built bus app"}, {"index": 0, "text": "Served 200 students"}, {"index": 1, "text": "Built seat finder"}], "experience": [], "tips": []}
     out = sanitize(raw, cv)
     assert out.projects == ["Built bus app", "Built seat finder"]
+
+
+def test_quota_error_goes_straight_to_the_lighter_model(monkeypatch):
+    import app.cv_ai as m
+
+    calls = []
+
+    class R:
+        def __init__(self, code, body=None):
+            self.status_code, self._b = code, body
+
+        def json(self):
+            return self._b
+
+    def fake_post(url, **_):
+        model = url.split("/models/")[1].split(":")[0]
+        calls.append(model)
+        if model == m.DEFAULT_MODEL:
+            return R(429)
+        return R(200, {"candidates": [{"content": {"parts": [{"text": '{"summary":"ok","projects":[],"experience":[],"tips":[]}'}]}}]})
+
+    monkeypatch.setattr(m.httpx, "post", fake_post)
+    assert m.GeminiClient("key", None).generate(CV)["summary"] == "ok"
+    assert calls == [m.DEFAULT_MODEL, m.FALLBACK_MODEL]

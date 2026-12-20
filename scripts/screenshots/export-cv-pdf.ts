@@ -7,12 +7,13 @@ import { buildCv } from '../../src/features/cv/template';
 
 const answers = JSON.parse(process.argv[2]);
 const outDir = process.argv[3];
+const base = process.argv[4] || 'STUD-6-exported';
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
   await page.setContent(renderCvHtml(buildCv(answers)), { waitUntil: 'load' });
-  await page.pdf({ path: `${outDir}/STUD-6-exported-cv.pdf`, format: 'A4', printBackground: true });
+  await page.pdf({ path: `${outDir}/${base}-cv.pdf`, format: 'A4', printBackground: true });
   await page.emulateMedia({ media: 'print' });
-  await page.screenshot({ path: `${outDir}/STUD-6-exported-pdf.png` });
+  await page.screenshot({ path: `${outDir}/${base}-pdf.png` });
   await browser.close();
 })();
