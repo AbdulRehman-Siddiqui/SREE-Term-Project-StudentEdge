@@ -16,7 +16,7 @@ A plain-language guide to what is real and what is mocked, written from the code
 | **Test UCP accounts** (dev mode) | Auth emulator only | **Mocked**: hidden while Auth is real |
 | **Alumni OTP email** | Printed in the Functions emulator terminal and the app console | **Mocked**: no email is ever sent |
 | **CV PDF** | Generated on the phone | **Real** (no server involved) |
-| **AI service** (`ai-service/`, FastAPI) | Your computer, port 8000 | **Real** token check. No AI features yet. |
+| **AI CV suggestions** (`ai-service/`, FastAPI + Gemini) | Your computer, port 8000 | **Real**: Gemini free tier, real token check |
 
 **Important:** until `EXPO_PUBLIC_FIREBASE_PROJECT_ID` and `EXPO_PUBLIC_FIREBASE_API_KEY` are filled in `.env`, **every** service runs on the emulators under the offline `demo-studentedge` project, whatever the switches say. That is how the app behaved before, so nothing breaks while `.env` is still empty.
 
@@ -101,12 +101,13 @@ Dev mode doesn't choose real or emulated services; the four `EXPO_PUBLIC_EMULATE
 ## The AI service (`ai-service/`)
 
 - **What it is:** a small FastAPI app that runs on your computer (port 8000). The app finds it at `EXPO_PUBLIC_AI_SERVICE_URL`: `http://10.0.2.2:8000` on the Android emulator, or your computer's Wi-Fi IP on a real phone.
-- **Today:** it has `GET /health`, which shows the mode, and `GET /me`, which checks the Firebase sign-in token. No AI feature uses it yet. Gemini settings are read from `ai-service/.env`, but nothing calls Gemini yet.
+- **AI CV suggestions:** on the CV tab, **Improve with AI** sends the summary, education, skills, and project and experience text (never the name, email or links) to `POST /cv/suggest`. Gemini rewords only the student's own facts, each entry is matched by its number so facts never move between projects, and phone numbers are stripped. The student sees before/after per field, keeps or skips each one, and only accepted text is saved to `cvs/{uid}`. The fixed template still builds the CV and PDF.
+- **Free-tier safety:** model `gemini-flash-latest` (empty `GEMINI_MODEL`), one retry and then `gemini-flash-lite-latest` when Gemini is busy, and at most 10 requests per student per hour. Nothing is stored by the service.
 - **Token check:** it uses only `FIREBASE_PROJECT_ID` with the Firebase Admin SDK, with no service-account key file.
   - **Real Auth** (`FIREBASE_AUTH_EMULATOR_HOST` empty): it checks real tokens against Google's public keys.
   - **Emulated Auth** (`FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`): it accepts the emulator's tokens.
 - **Deployment:** none, on purpose.
-- **Not run yet:** Python isn't installed on the machine where this was written, so the service hasn't been started or tested there.
+- **Tested:** with real Auth tokens and real Gemini, and in the app with the dev student (screenshots in `docs/screenshots/ai-cv/`).
 
 ## What you need to do once (all free)
 
