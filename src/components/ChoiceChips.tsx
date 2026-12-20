@@ -43,7 +43,7 @@ export function ChoiceChips<T extends string | number>({
               onPress={() => onChange(c.value)}
               style={[styles.chip, active && styles.active, c.disabled && styles.disabled]}
             >
-              <AppText variant="label" color={active ? 'textOnPrimary' : 'text'}>
+              <AppText variant="label" color={active ? 'primary' : 'text'}>
                 {c.label}
               </AppText>
             </Pressable>
@@ -61,13 +61,13 @@ const styles = StyleSheet.create({
   chip: {
     minHeight: 40,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
+    borderRadius: radius.md - 2,
+    borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  active: { backgroundColor: colors.primary, borderColor: colors.primary },
+  active: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
   disabled: { opacity: 0.4 },
 });

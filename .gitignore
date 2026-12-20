@@ -54,3 +54,8 @@ emulator-data/
 coverage/
 firestore-debug.log
 ui-debug.log
+
+# Local agent tooling (installed skills)
+.agents/
+.claude/skills/
+skills-lock.json

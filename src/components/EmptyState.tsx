@@ -18,18 +18,18 @@ export function EmptyState({ icon = 'albums-outline', title, message, actionLabe
   const error = tone === 'error';
   return (
     <View style={styles.wrap} accessibilityRole={error ? 'alert' : undefined}>
-      <View style={[styles.badge, { backgroundColor: error ? colors.dangerLight : colors.primaryLight }]}>
-        <Icon name={icon} size={32} color={error ? 'danger' : 'primary'} />
+      <View style={[styles.badge, { backgroundColor: error ? colors.tintPink : colors.tintPurple }]}>
+        <Icon name={icon} size={26} color={error ? 'pink' : 'primary'} />
       </View>
-      <AppText variant="heading" align="center">
+      <AppText variant="subheading" align="center">
         {title}
       </AppText>
       {message ? (
-        <AppText color="textMuted" align="center">
+        <AppText color="textMuted" align="center" style={styles.message}>
           {message}
         </AppText>
       ) : null}
-      {actionLabel && onAction ? <Button title={actionLabel} onPress={onAction} variant="secondary" style={styles.action} /> : null}
+      {actionLabel && onAction ? <Button title={actionLabel} onPress={onAction} variant={error ? "secondary" : "primary"} style={styles.action} /> : null}
     </View>
   );
 }
@@ -37,8 +37,8 @@ export function EmptyState({ icon = 'albums-outline', title, message, actionLabe
 export function LoadingState({ message = 'Loading…' }: { message?: string }) {
   return (
     <View style={styles.wrap} accessibilityLabel={message}>
-      <ActivityIndicator size="large" color={colors.primary} />
-      <AppText color="textMuted">{message}</AppText>
+      <ActivityIndicator color={colors.textMuted} />
+      <AppText variant="caption" color="textMuted">{message}</AppText>
     </View>
   );
 }
@@ -57,7 +57,8 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl, gap: spacing.md },
-  badge: { width: 72, height: 72, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  wrap: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl, gap: spacing.sm },
+  badge: { width: 64, height: 64, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  message: { maxWidth: 300 },
   action: { marginTop: spacing.sm, minWidth: 160 },
 });

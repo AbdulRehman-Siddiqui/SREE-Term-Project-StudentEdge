@@ -1,9 +1,11 @@
 import { Tabs } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IconName } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import type { Role } from '../../../features/auth/types';
-import { colors, fonts } from '../../../theme';
+import { colors, radius, sizes, spacing } from '../../../theme';
 
 interface TabDef {
   name: string;
@@ -26,16 +28,36 @@ export const TABS: TabDef[] = [
 
 export default function TabsLayout() {
   const { role } = useProfile();
-  const tint = role === 'faculty' ? colors.accent : colors.primary;
+  const insets = useSafeAreaInsets();
+  const active = role === 'faculty' ? colors.accent : colors.primary;
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: tint,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12 },
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-        sceneStyle: { backgroundColor: colors.background },
+        tabBarShowLabel: false,
+        // Floating white pill; the active tab is a filled dark circle (amber for faculty).
+        tabBarStyle: {
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          marginHorizontal: spacing.xl,
+          bottom: insets.bottom + spacing.md,
+          height: sizes.tabBarHeight,
+          paddingTop: spacing.sm + 2,
+          paddingBottom: spacing.sm + 2,
+          borderRadius: radius.pill,
+          backgroundColor: colors.surface,
+          borderTopWidth: 1,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderTopColor: colors.border,
+          shadowColor: colors.text,
+          shadowOpacity: 0.08,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 6,
+        },
+        sceneStyle: { backgroundColor: colors.background, paddingBottom: sizes.tabBarHeight + insets.bottom + spacing.lg },
       }}
     >
       {TABS.map((t) => (
@@ -44,8 +66,26 @@ export default function TabsLayout() {
           name={t.name}
           options={{
             title: t.title,
+            tabBarAccessibilityLabel: t.title,
             href: t.roles.includes(role) ? undefined : null,
-            tabBarIcon: ({ color, size }) => <Ionicons name={t.icon} size={size} color={typeof color === "string" ? color : undefined} />,
+            tabBarIcon: ({ focused }) => (
+              <View
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: radius.pill,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: focused ? active : 'transparent',
+                }}
+              >
+                <Ionicons
+                  name={focused ? (t.icon.replace('-outline', '') as IconName) : t.icon}
+                  size={21}
+                  color={focused ? (role === 'faculty' ? colors.text : colors.textOnPrimary) : colors.textMuted}
+                />
+              </View>
+            ),
           }}
         />
       ))}

@@ -6,7 +6,7 @@ import { redactPhoneNumbers } from './rules/phone';
 import { timeAgo } from './time';
 import { POST_TYPE_LABELS, type Post } from './types';
 
-export function PostCard({ post, actions }: { post: Post; actions?: ReactNode }) {
+export function PostCard({ post, actions, footer }: { post: Post; actions?: ReactNode; footer?: ReactNode }) {
   return (
     <Card testID={`post-${post.id}`}>
       <View style={styles.row}>
@@ -23,6 +23,7 @@ export function PostCard({ post, actions }: { post: Post; actions?: ReactNode })
         </AppText>
         {actions}
       </View>
+      {footer}
     </Card>
   );
 }

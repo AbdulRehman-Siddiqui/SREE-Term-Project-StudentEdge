@@ -1,22 +1,117 @@
-# Student-Edge v1.0
+<div align="center">
 
-Android app for the University of Central Punjab (UCP): alumni referrals and mentorship, a guided CV builder, lost & found, user reports and faculty counselling slots.
-Built with React Native (Expo SDK 58, Expo Router, TypeScript) and Firebase (Auth, Firestore, Cloud Functions, Storage). v1.0 has no AI features.
+# 🎓 Student-Edge
 
-## What's in v1.0
+**The campus companion app for the University of Central Punjab (UCP)**
+
+Alumni referrals and mentorship · guided CV builder with PDF export · lost & found · faculty counselling bookings · community moderation
+
+![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth%20·%20Firestore%20·%20Functions%20·%20Storage-FFCA28?logo=firebase&logoColor=black)
+![Tests](https://img.shields.io/badge/Jest-113%20passing-C21325?logo=jest&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
+![Version](https://img.shields.io/badge/version-1.0-5B2C9F)
+
+<img src="docs/screenshots/STUD-1-student-home.png" width="200" alt="Student home"/>
+<img src="docs/screenshots/STUD-10-open-slots.png" width="200" alt="Counselling"/>
+<img src="docs/screenshots/STUD-5-cv-home.png" width="200" alt="CV builder"/>
+<img src="docs/screenshots/STUD-7-lost-and-found-list.png" width="200" alt="Lost and found"/>
+
+</div>
+
+---
+
+## About
+
+Student-Edge is a UCP-only Android app built with **React Native (Expo SDK 58, Expo Router, TypeScript)** and **Firebase (Auth, Firestore, Cloud Functions, Storage)**.
+It connects four roles: **students**, **alumni**, **faculty** and the **admin**. Version 1.0 deliberately has **no AI features**, and the app **never shows phone numbers**.
 
 | Story | Feature |
 |---|---|
-| STUD-1 | Sign in with a UCP Microsoft account (@ucp.edu.pk only); role detected and stored on first login |
-| STUD-2 | Alumni register with roll number + email OTP (6 digits, 10 minutes, 5 attempts) and set a password |
-| STUD-3 | Real-time alumni feed, newest first, phone numbers hidden |
-| STUD-4 | Alumni post referral or mentorship offers and delete their own |
-| STUD-9 | Faculty open office-hour slots (Mon–Fri 09:00–17:00) and delete unbooked ones |
-| STUD-5 | Guided CV form turned into a CV by one fixed ATS-friendly template |
-| STUD-6 | CV preview, edit from preview, save as PDF |
-| STUD-7 | Report a lost or found item with a photo; reporter marks it resolved |
-| STUD-8 | Report a user; escalates to the admin after 3 distinct reporters; admin can dismiss |
-| STUD-10 | Students request counselling slots and see Pending / Approved / Rejected; withdraw pending |
+| STUD-1 | Sign in with a UCP Microsoft account (@ucp.edu.pk only); role detected on the server at first login |
+| STUD-2 | Alumni register with their roll number and an email OTP (6 digits, 10 minutes, 5 attempts), then set a password |
+| STUD-3 | Real-time alumni feed, newest first, with phone numbers masked |
+| STUD-4 | Alumni post referral or mentorship offers; students tap **I'm interested** and alumni see who responded |
+| STUD-9 | Faculty open office-hour counselling slots (Mon–Fri, 09:00–17:00) |
+| STUD-5 | Guided CV form turned into a CV by one fixed, ATS-friendly template |
+| STUD-6 | CV preview, edit any section from the preview, save as PDF |
+| STUD-7 | Lost & found with photos; others can answer **I found this** or **This is mine** |
+| STUD-8 | Report a user; escalated to the admin after 3 distinct reporters |
+| STUD-10 | Students request counselling slots; faculty approve or reject; students track or withdraw |
+
+## Screenshots
+
+All screens below come from the running app (Expo web build at a 360×800 phone size, against the Firebase emulators with demo data). The full set, with what each screen proves, is in [docs/screenshots](docs/screenshots/README.md). There is also a one-page [overview of every screen](docs/screenshots/all-screens.png).
+
+### Sign in and roles · STUD-1
+
+| Sign in | Student home | Faculty home |
+|:-:|:-:|:-:|
+| <img src="docs/screenshots/STUD-1-login.png" width="230"/> | <img src="docs/screenshots/STUD-1-student-home.png" width="230"/> | <img src="docs/screenshots/STUD-1-faculty-home.png" width="230"/> |
+
+### Alumni registration with email OTP · STUD-2
+
+| Your details | Verify the 6-digit code | Set a password |
+|:-:|:-:|:-:|
+| <img src="docs/screenshots/STUD-2-alumni-registration.png" width="230"/> | <img src="docs/screenshots/STUD-2-otp.png" width="230"/> | <img src="docs/screenshots/STUD-2-set-password.png" width="230"/> |
+
+### Alumni feed, posts and interest · STUD-3, STUD-4
+
+| Real-time feed | New post | Alumnus sees interest | Interested students |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/screenshots/STUD-3-feed.png" width="190"/> | <img src="docs/screenshots/STUD-4-create-post.png" width="190"/> | <img src="docs/screenshots/STUD-4-alumnus-feed-interest.png" width="190"/> | <img src="docs/screenshots/STUD-4-interested-students.png" width="190"/> |
+
+### CV builder and PDF · STUD-5, STUD-6
+
+| CV home | Guided form | Preview | Exported PDF |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/screenshots/STUD-5-cv-home.png" width="190"/> | <img src="docs/screenshots/STUD-5-cv-form-education.png" width="190"/> | <img src="docs/screenshots/STUD-6-cv-preview.png" width="190"/> | <img src="docs/screenshots/STUD-6-exported-pdf.png" width="190"/> |
+
+The exported file is in [docs/screenshots/STUD-6-exported-cv.pdf](docs/screenshots/STUD-6-exported-cv.pdf).
+
+### Lost & found · STUD-7
+
+| Open items | Report an item | I found this / This is mine | Reporter's responses |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/screenshots/STUD-7-lost-and-found-list.png" width="190"/> | <img src="docs/screenshots/STUD-7-report-item-form.png" width="190"/> | <img src="docs/screenshots/STUD-7-i-found-this.png" width="190"/> | <img src="docs/screenshots/STUD-7-item-responses.png" width="190"/> |
+
+### Reporting and moderation · STUD-8
+
+| Report a user | Admin: escalated after 3 reporters |
+|:-:|:-:|
+| <img src="docs/screenshots/STUD-8-report-user.png" width="230"/> | <img src="docs/screenshots/STUD-8-admin-reports.png" width="230"/> |
+
+### Counselling · STUD-9, STUD-10
+
+| Faculty slots | Add a slot | Faculty requests | Open slots | My requests |
+|:-:|:-:|:-:|:-:|:-:|
+| <img src="docs/screenshots/STUD-9-faculty-slots.png" width="160"/> | <img src="docs/screenshots/STUD-9-faculty-add-slot.png" width="160"/> | <img src="docs/screenshots/STUD-10-faculty-requests.png" width="160"/> | <img src="docs/screenshots/STUD-10-open-slots.png" width="160"/> | <img src="docs/screenshots/STUD-10-my-requests.png" width="160"/> |
+
+## Design
+
+- **Brand:** deep purple `#5B2C9F`, an amber `#F5A623` accent for faculty, a `#F8F7FB` background and the Inter font.
+- **Style:** clean, neutral cards in a shadcn/ui style, combined with bold hero cards, soft coloured stat tiles, pill filters and a floating tab bar.
+- **Tokens:** every colour, spacing value and font comes from `src/theme/`. Shared components live in `src/components/`.
+- **States:** every list has loading, empty and error-with-retry states.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[Screens<br/>src/app] --> F[Feature logic<br/>src/features]
+  F --> R[Pure rules<br/>features/*/rules]
+  UI --> S[Services<br/>src/services]
+  S --> FB[(Firebase<br/>Auth · Firestore · Storage)]
+  S --> CF[Cloud Functions<br/>functions/src]
+  CF --> R
+  CF --> FB
+```
+
+- Screens never import Firebase: every Firebase call is in `src/services/`.
+- Business rules (roll numbers, OTP, 3-reporter escalation, slots, CV template) are pure TypeScript in `src/features/*/rules/`. They are unit-tested and compiled into the Cloud Functions too, so the app and the server share them.
+- Firestore and Storage security rules enforce roles and ownership on the server.
 
 ## Requirements
 
@@ -96,7 +191,7 @@ npm run lint         # expo lint
 npm run functions:build
 ```
 
-Unit tests cover roll number validation, OTP rules (6 digits, 10 minutes, 5 attempts), 3-distinct-reporter escalation and the CV template function, plus post, item, slot, request and phone-number rules.
+113 unit tests cover roll number validation, OTP rules (6 digits, 10 minutes, 5 attempts), 3-distinct-reporter escalation and the CV template function, plus post, interest, item, response, slot, request and phone-number rules.
 
 ## Project layout
 
@@ -111,6 +206,8 @@ src/
 functions/src/    Cloud Functions (sign-in profile, alumni OTP, user reports)
 firestore.rules, storage.rules, firestore.indexes.json
 scripts/          emulators.mjs (start emulators), seed.mjs (demo data)
+  screenshots/    demo data, Playwright capture and the overview image
+docs/screenshots/ app screenshots and the exported CV PDF
 ```
 
 Pure rule files in `src/features/*/rules/` are compiled into the Cloud Functions as well, so the app and the server use the same validation.
@@ -124,3 +221,21 @@ Pure rule files in `src/features/*/rules/` are compiled into the Cloud Functions
 - Build with EAS: `npx eas-cli@latest build -p android`.
 
 See [ASSUMPTIONS.md](ASSUMPTIONS.md) for every decision made while building v1.0.
+
+## Retaking the screenshots
+
+Start the emulators and the web app, then run:
+
+```bash
+npm run seed
+node scripts/screenshots/make-photos.mjs
+node scripts/screenshots/seed-demo.mjs        # prints the two uids used below
+node scripts/screenshots/seed-interests.mjs
+node scripts/screenshots/seed-responses.mjs
+node scripts/screenshots/capture.mjs '{"hina":"<uid>","usman":"<uid>"}'
+node scripts/screenshots/contact-sheet.mjs
+```
+
+---
+
+<div align="center">Built for the SREE term project · University of Central Punjab</div>

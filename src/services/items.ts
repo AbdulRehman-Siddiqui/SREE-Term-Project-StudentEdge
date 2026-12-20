@@ -1,18 +1,21 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   limit,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import type { Item, ItemKind, ItemStatus } from '../features/items/types';
+import { responseId, type ResponseType } from '../features/items/rules/claim';
+import type { Item, ItemKind, ItemResponse, ItemStatus } from '../features/items/types';
 import { db, storage } from './firebase';
 
 const items = collection(db, 'items');
@@ -67,4 +70,63 @@ export async function reportItem(
 /** Only the reporter can do this (Firestore rules). */
 export async function markItemResolved(itemId: string) {
   await updateDoc(doc(db, 'items', itemId), { status: 'resolved', resolvedAt: serverTimestamp() });
+}
+
+// --- Responses: "I found this" on a lost item, "This is mine" on a found item. ---
+
+const responses = collection(db, 'itemResponses');
+
+export async function respondToItem(person: { uid: string; displayName: string; email: string }, item: Item, type: ResponseType) {
+  await setDoc(doc(responses, responseId(item.id, person.uid, type)), {
+    type,
+    itemId: item.id,
+    itemKind: item.kind,
+    itemDescription: item.description,
+    reporterId: item.reporterId,
+    responderId: person.uid,
+    responderName: person.displayName,
+    responderEmail: person.email,
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function withdrawItemResponse(itemId: string, uid: string, type: ResponseType) {
+  await deleteDoc(doc(responses, responseId(itemId, uid, type)));
+}
+
+/** This person's responses, as "{itemId}_{type}" keys. */
+export function subscribeToMyItemResponses(uid: string, onData: (keys: Set<string>) => void, onError: (e: Error) => void) {
+  return onSnapshot(
+    query(responses, where('responderId', '==', uid)),
+    (s) => onData(new Set(s.docs.map((d) => `${d.data().itemId}_${d.data().type}`))),
+    onError,
+  );
+}
+
+/** Responses to the items this person reported, newest first. */
+export function subscribeToResponsesForReporter(uid: string, onData: (r: ItemResponse[]) => void, onError: (e: Error) => void) {
+  return onSnapshot(
+    query(responses, where('reporterId', '==', uid)),
+    (s) =>
+      onData(
+        s.docs
+          .map((d) => {
+            const x = d.data({ serverTimestamps: 'estimate' });
+            return {
+              id: d.id,
+              type: x.type,
+              itemId: x.itemId,
+              itemKind: x.itemKind,
+              itemDescription: x.itemDescription,
+              reporterId: x.reporterId,
+              responderId: x.responderId,
+              responderName: x.responderName,
+              responderEmail: x.responderEmail,
+              createdAt: x.createdAt?.toMillis?.() ?? Date.now(),
+            } satisfies ItemResponse;
+          })
+          .sort((a, b) => b.createdAt - a.createdAt),
+      ),
+    onError,
+  );
 }

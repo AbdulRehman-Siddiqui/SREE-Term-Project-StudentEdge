@@ -20,10 +20,10 @@ export function ConfirmDialog({ visible, title, message, confirmLabel = 'Confirm
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={busy ? undefined : onCancel}>
         <Pressable style={styles.box} accessibilityRole="alert">
-          <AppText variant="heading">{title}</AppText>
+          <AppText variant="subheading">{title}</AppText>
           {message ? <AppText color="textMuted">{message}</AppText> : null}
           <View style={styles.row}>
-            <Button title="Cancel" variant="ghost" onPress={onCancel} disabled={busy} style={styles.flex} />
+            <Button title="Cancel" variant="secondary" onPress={onCancel} disabled={busy} style={styles.flex} />
             <Button title={confirmLabel} variant={destructive ? 'danger' : 'primary'} onPress={onConfirm} loading={busy} style={styles.flex} />
           </View>
         </Pressable>
@@ -34,7 +34,7 @@ export function ConfirmDialog({ visible, title, message, confirmLabel = 'Confirm
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', padding: spacing.xl },
-  box: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.md },
-  row: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  box: { backgroundColor: colors.surface, borderRadius: radius.xxl, borderWidth: 1, borderColor: colors.border, padding: spacing.xl, gap: spacing.sm },
+  row: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   flex: { flex: 1 },
 });

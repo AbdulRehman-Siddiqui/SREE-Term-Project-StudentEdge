@@ -5,21 +5,18 @@ import { colors, radius, shadow, spacing } from '../theme';
 export interface CardProps {
   children: ReactNode;
   onPress?: () => void;
-  /** Coloured strip on the left edge, e.g. accent for faculty content. */
+  /** Faculty content gets a thin amber top edge; 'primary' keeps the plain card. */
   highlight?: 'primary' | 'accent';
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
+/** White surface, 1px zinc border, 12px radius, shadow-sm. */
 export function Card({ children, onPress, highlight, style, testID }: CardProps) {
-  const body = [
-    styles.card,
-    highlight && { borderLeftWidth: 4, borderLeftColor: highlight === 'accent' ? colors.accent : colors.primary },
-    style,
-  ];
+  const body = [styles.card, highlight === 'accent' && styles.accent, style];
   if (onPress) {
     return (
-      <Pressable testID={testID} onPress={onPress} style={({ pressed }) => [body, pressed && { opacity: 0.9 }]}>
+      <Pressable testID={testID} onPress={onPress} style={({ pressed }) => [body, pressed && { backgroundColor: colors.muted }]}>
         {children}
       </Pressable>
     );
@@ -34,11 +31,12 @@ export function Card({ children, onPress, highlight, style, testID }: CardProps)
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     padding: spacing.lg,
     gap: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
     ...shadow,
   },
+  accent: { borderTopWidth: 2, borderTopColor: colors.accent },
 });

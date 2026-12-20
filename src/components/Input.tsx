@@ -15,7 +15,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
   ref,
 ) {
   const [focused, setFocused] = useState(false);
-  const borderColor = error ? colors.danger : focused ? colors.primary : colors.border;
+  const borderColor = error ? colors.danger : focused ? colors.primary : colors.borderStrong;
   return (
     <View style={styles.wrap}>
       <AppText variant="label" color="text">
@@ -35,7 +35,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
           setFocused(false);
           onBlur?.(e);
         }}
-        style={[styles.input, multiline && styles.multiline, { borderColor }, style]}
+        style={[styles.input, multiline && styles.multiline, { borderColor }, focused && !error && styles.ring, style]}
         {...rest}
       />
       {error ? (
@@ -48,15 +48,17 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
 });
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.xs },
+  wrap: { gap: spacing.sm - 2 },
   input: {
     ...typography.body,
     color: colors.text,
     minHeight: sizes.inputHeight,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     backgroundColor: colors.surface,
   },
+  // Approximates the shadcn focus ring.
+  ring: { shadowColor: colors.primary, shadowOpacity: 0.25, shadowRadius: 0, shadowOffset: { width: 0, height: 0 }, borderWidth: 2 },
   multiline: { minHeight: 110, paddingTop: spacing.md, textAlignVertical: 'top' },
 });

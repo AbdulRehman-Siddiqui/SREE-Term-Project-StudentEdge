@@ -14,3 +14,17 @@ export interface Post {
   details: string;
   createdAt: number; // ms
 }
+
+/** postInterests/{postId}_{studentId}. Contact is by UCP email; phone numbers are never stored. */
+export interface PostInterest {
+  id: string;
+  postId: string;
+  postTitle: string;
+  postType: PostType;
+  authorId: string;
+  studentId: string;
+  studentName: string;
+  studentEmail: string;
+  studentRoll: string | null;
+  createdAt: number;
+}

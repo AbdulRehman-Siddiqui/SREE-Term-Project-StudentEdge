@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, shadow, spacing } from '../theme';
+import { colors, radius, spacing } from '../theme';
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
 
@@ -14,10 +14,10 @@ interface ToastMessage {
 
 const ToastContext = createContext<(text: string, tone?: ToastTone) => void>(() => {});
 
-const toneStyle: Record<ToastTone, { bg: string; icon: IconName }> = {
-  success: { bg: colors.success, icon: 'checkmark-circle' },
-  error: { bg: colors.danger, icon: 'alert-circle' },
-  info: { bg: colors.primaryDark, icon: 'information-circle' },
+const toneStyle: Record<ToastTone, { fg: 'success' | 'danger' | 'text'; icon: IconName }> = {
+  success: { fg: 'success', icon: 'checkmark-circle' },
+  error: { fg: 'danger', icon: 'alert-circle' },
+  info: { fg: 'text', icon: 'information-circle' },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -48,10 +48,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <Animated.View
             pointerEvents="none"
             accessibilityLiveRegion="polite"
-            style={[styles.toast, { bottom: insets.bottom + spacing.xxxl + spacing.xxl, backgroundColor: toneStyle[toast.tone].bg, opacity }]}
+            style={[styles.toast, { bottom: insets.bottom + spacing.xxxl + spacing.xxl, opacity }]}
           >
-            <Icon name={toneStyle[toast.tone].icon} color="textOnPrimary" size={20} />
-            <AppText color="textOnPrimary" style={{ flex: 1 }}>
+            <Icon name={toneStyle[toast.tone].icon} color={toneStyle[toast.tone].fg} size={18} />
+            <AppText variant="bodyMedium" style={{ flex: 1 }}>
               {toast.text}
             </AppText>
           </Animated.View>
@@ -76,6 +76,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
-    ...shadow,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    shadowColor: '#000000',
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
   },
 });
