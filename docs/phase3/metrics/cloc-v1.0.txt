@@ -1,0 +1,119 @@
+Version: v1.0 (commit 251c8ab388646879590d984ba45f85de1c5a6f95)
+Command: npx --yes cloc@2.12.0-cloc --quiet --by-file-by-lang functions/src src
+Note: ai-service/ does not exist in this version.
+github.com/AlDanial/cloc v 2.12  T=1.05 s (96.0 files/s, 5380.9 lines/s)
+----------------------------------------------------------------------------------------------------
+File                                                             blank        comment           code
+----------------------------------------------------------------------------------------------------
+src/features/slots/StudentSlots.tsx                                 10              1            268
+src/features/slots/FacultySlots.tsx                                  9              1            224
+src/app/(auth)/alumni-register.tsx                                  18              1            206
+src/app/(app)/cv/edit.tsx                                           14              1            190
+functions/src/alumni.ts                                             15              4            139
+src/app/(auth)/index.tsx                                             7              0            123
+src/services/slots.ts                                               16              8            123
+src/app/(app)/(tabs)/index.tsx                                       8              0            114
+src/app/(app)/(tabs)/items.tsx                                       6              0            108
+src/app/(app)/items/new.tsx                                          7              0            108
+src/features/auth/__tests__/otp.test.ts                             16              0             99
+src/features/cv/__tests__/template.test.ts                          13              0             99
+src/app/(app)/(tabs)/moderation.tsx                                  6              0             96
+src/services/microsoft.ts                                            9              7             82
+src/app/(app)/slots/new.tsx                                          7              0             80
+src/features/cv/template.ts                                         17              9             76
+src/features/cv/CvView.tsx                                           2              4             75
+src/app/(app)/posts/new.tsx                                          4              0             73
+src/components/Toast.tsx                                             9              0             72
+src/features/slots/rules/slotRules.ts                               13              9             70
+src/components/ChoiceChips.tsx                                       3              1             69
+src/app/(app)/(tabs)/profile.tsx                                     5              0             67
+src/app/(app)/cv/preview.tsx                                         6              1             63
+src/features/reports/__tests__/escalation.test.ts                   10              1             63
+src/app/(auth)/alumni-sign-in.tsx                                    4              0             62
+src/components/Button.tsx                                            5              1             62
+src/services/items.ts                                                6              2             62
+functions/src/reports.ts                                             6              2             60
+src/components/Input.tsx                                             3              0             59
+src/features/auth/rules/otp.ts                                      10             12             58
+src/app/(app)/report/[userId].tsx                                    3              0             57
+src/components/EmptyState.tsx                                        5              1             57
+src/features/auth/AuthProvider.tsx                                   9              2             57
+src/services/auth.ts                                                 9             11             57
+src/features/cv/types.ts                                             6              1             54
+src/services/posts.ts                                                6              2             53
+src/components/TopBar.tsx                                            3              1             52
+src/components/SegmentedControl.tsx                                  3              0             51
+src/features/cv/validation.ts                                       10              2             51
+src/app/(app)/(tabs)/_layout.tsx                                     4              1             49
+src/app/(app)/(tabs)/cv.tsx                                          4              0             48
+functions/src/auth.ts                                                5              6             47
+src/features/cv/html.ts                                              5              6             46
+src/features/reports/rules/escalation.ts                             9             11             44
+src/app/_layout.tsx                                                  3              0             40
+src/components/Card.tsx                                              3              1             40
+src/features/slots/__tests__/slotRules.test.ts                       9              1             40
+src/features/slots/rules/requestRules.ts                             7              2             37
+src/components/ConfirmDialog.tsx                                     3              1             36
+src/services/alumni.ts                                               7              3             36
+src/features/items/ItemCard.tsx                                      2              0             33
+src/components/StatusChip.tsx                                        4              0             31
+src/features/auth/__tests__/rollNumber.test.ts                       4              0             31
+src/features/slots/RequestCard.tsx                                   3              0             31
+src/features/slots/types.ts                                          5              2             31
+src/features/posts/PostCard.tsx                                      2              0             30
+src/services/firebase.ts                                             4              2             29
+src/features/slots/__tests__/requestRules.test.ts                    5              0             28
+src/services/reports.ts                                              4              2             28
+src/app/(app)/(tabs)/counselling.tsx                                 1              0             27
+src/features/posts/__tests__/phone.test.ts                           3              0             27
+src/features/slots/SlotCard.tsx                                      2              0             27
+src/features/items/rules/validateItem.ts                             4              1             26
+src/services/pdf.ts                                                  2              6             26
+functions/src/email.ts                                               6              5             25
+src/features/cv/__tests__/html.test.ts                               2              0             25
+src/features/posts/rules/validatePost.ts                             3              0             25
+src/features/auth/__tests__/role.test.ts                             5              0             24
+src/components/Screen.tsx                                            2              1             23
+src/theme/colors.ts                                                  1              1             23
+src/theme/spacing.ts                                                 2              1             22
+src/features/auth/rules/role.ts                                      5              6             20
+src/features/posts/__tests__/validatePost.test.ts                    2              0             19
+src/services/config.ts                                               6              7             19
+src/components/index.ts                                              0              0             17
+src/features/items/__tests__/validateItem.test.ts                    2              0             17
+src/services/__tests__/errors.test.ts                                1              0             17
+src/services/errors.ts                                               1              4             17
+src/theme/typography.ts                                              2              1             17
+src/features/auth/types.ts                                           3              1             16
+src/features/reports/ReportButton.tsx                                2              1             16
+src/services/cv.ts                                                   3              1             16
+src/theme/__tests__/theme.test.ts                                    3              0             15
+src/features/auth/__tests__/password.test.ts                         1              0             14
+src/features/auth/name.ts                                            3              1             14
+src/features/items/types.ts                                          2              1             14
+src/features/auth/rules/rollNumber.ts                                3             11             13
+src/features/posts/types.ts                                          2              1             13
+src/services/photos.ts                                               1              1             13
+src/features/auth/__tests__/name.test.ts                             1              0             12
+src/features/posts/rules/phone.ts                                    4              6             12
+src/features/reports/types.ts                                        2              1             12
+src/theme/index.ts                                                   2              0             12
+src/components/AppText.tsx                                           3              1             11
+src/features/posts/time.ts                                           0              1             11
+src/features/auth/rules/password.ts                                  2              1              9
+functions/src/index.ts                                               2              0              7
+src/components/Icon.tsx                                              2              0              7
+src/app/(app)/_layout.tsx                                            1              0              5
+src/app/(auth)/_layout.tsx                                           1              0              5
+src/components/navigation.ts                                         1              1              5
+----------------------------------------------------------------------------------------------------
+SUM:                                                               506            185           4969
+----------------------------------------------------------------------------------------------------
+
+-------------------------------------------------------------------------------
+Language                     files          blank        comment           code
+-------------------------------------------------------------------------------
+TypeScript                     101            506            185           4969
+-------------------------------------------------------------------------------
+SUM:                           101            506            185           4969
+-------------------------------------------------------------------------------
