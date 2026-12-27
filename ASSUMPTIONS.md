@@ -140,3 +140,15 @@ These were added after the `v1.0` tag at the product owner's request, on `featur
 - **STUD-12, Report button:** `canReport` now decides whether the button is shown on Lost & Found too. Admins never see that tab, so nothing visible changes.
 - **AI service, quota errors:** a 429 from the main Gemini model now goes straight to `gemini-flash-lite-latest`, which has its own free quota.
 - **"Architecture v2.0 planned":** drawn from the code on `main` as it is now. Nothing in it is unbuilt.
+
+## Phase 3 (Sprint 4)
+
+### Step A: baseline metrics (STUD-13), recorded 2026-12-27
+
+- **Shared Jira keys:** the Phase 3 request uses STUD-13 for both the baseline metrics and the ATS score, and STUD-14 for both the Lost & Found refactor and the AI matching. The keys are used exactly as given; the branch names tell the work apart.
+- **"Current main"** is `4cae7e4`, the last commit of Phase 2.
+- **cloc** is run with `npx` at a pinned version (2.12.0) and is not a project dependency. Both versions are measured in temporary worktrees, so only committed files are counted.
+- **Lines of code include unit tests**, because the request names whole folders. v1.0 has no `ai-service/`, so it has no figure for it.
+- **"The Lost & Found screens"** are the Lost & Found tab, the report item form and the item responses screen.
+- **Complexity of test files** is listed in its own table and left out of the summary, so adding tests does not change the result for the app code.
+- **Task log:** Phase 3 tasks are added to the existing `docs/phase2/claude-code-log.md`, so there is one log.
