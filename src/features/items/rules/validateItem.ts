@@ -1,9 +1,15 @@
+import type { Role } from '../../auth/rules/role';
 import { containsPhoneNumber } from '../../posts/rules/phone';
 
 export type ItemKind = 'lost' | 'found';
 
 export function isItemKind(value: unknown): value is ItemKind {
   return value === 'lost' || value === 'found';
+}
+
+/** Lost & Found reports are for students and faculty (also enforced in firestore.rules). */
+export function canReportItems(role: Role): boolean {
+  return role === 'student' || role === 'faculty';
 }
 
 export interface ItemDraft {

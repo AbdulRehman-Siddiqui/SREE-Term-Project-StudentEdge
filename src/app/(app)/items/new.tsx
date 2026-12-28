@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { AppText, Button, Card, goBack, Input, Screen, SegmentedControl, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
-import { DESCRIPTION_MAX, LOCATION_MAX, isItemKind, validateItem, type ItemDraft, type ItemErrors, type ItemKind } from '../../../features/items/rules/validateItem';
+import { canReportItems, DESCRIPTION_MAX, LOCATION_MAX, isItemKind, validateItem, type ItemDraft, type ItemErrors, type ItemKind } from '../../../features/items/rules/validateItem';
 import { friendlyError } from '../../../services/errors';
 import { reportItem } from '../../../services/items';
 import { pickPhoto } from '../../../services/photos';
@@ -17,7 +17,7 @@ export default function ReportItemScreen() {
   const [errors, setErrors] = useState<ItemErrors>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const allowed = profile.role === 'student' || profile.role === 'faculty';
+  const allowed = canReportItems(profile.role);
 
   async function choose(source: 'camera' | 'library') {
     try {
