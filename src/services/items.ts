@@ -82,6 +82,22 @@ export async function markItemResolved(itemId: string) {
 
 const responses = collection(db, 'itemResponses');
 
+function toItemResponse(d: QueryDocumentSnapshot): ItemResponse {
+  const x = d.data({ serverTimestamps: 'estimate' });
+  return {
+    id: d.id,
+    type: x.type,
+    itemId: x.itemId,
+    itemKind: x.itemKind,
+    itemDescription: x.itemDescription,
+    reporterId: x.reporterId,
+    responderId: x.responderId,
+    responderName: x.responderName,
+    responderEmail: x.responderEmail,
+    createdAt: createdAtMillis(x),
+  };
+}
+
 export async function respondToItem(person: { uid: string; displayName: string; email: string }, item: Item, type: ResponseType) {
   await setDoc(doc(responses, responseId(item.id, person.uid, type)), {
     type,
@@ -111,28 +127,6 @@ export function subscribeToMyItemResponses(uid: string, onData: (keys: Set<strin
 
 /** Responses to the items this person reported, newest first. */
 export function subscribeToResponsesForReporter(uid: string, onData: (r: ItemResponse[]) => void, onError: (e: Error) => void) {
-  return onSnapshot(
-    query(responses, where('reporterId', '==', uid)),
-    (s) =>
-      onData(
-        s.docs
-          .map((d) => {
-            const x = d.data({ serverTimestamps: 'estimate' });
-            return {
-              id: d.id,
-              type: x.type,
-              itemId: x.itemId,
-              itemKind: x.itemKind,
-              itemDescription: x.itemDescription,
-              reporterId: x.reporterId,
-              responderId: x.responderId,
-              responderName: x.responderName,
-              responderEmail: x.responderEmail,
-              createdAt: createdAtMillis(x),
-            } satisfies ItemResponse;
-          })
-          .sort((a, b) => b.createdAt - a.createdAt),
-      ),
-    onError,
-  );
+  const q = query(responses, where('reporterId', '==', uid));
+  return onSnapshot(q, (s) => onData(s.docs.map(toItemResponse).sort((a, b) => b.createdAt - a.createdAt)), onError);
 }
