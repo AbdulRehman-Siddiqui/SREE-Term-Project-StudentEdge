@@ -17,3 +17,4 @@ Each prompt-like task performed, and what it produced or changed. Times are appr
 | 11 | Part C: architecture recovery | `docs/phase2/architecture-v1.0.md` and `.png` (from the `v1.0` tag in a temporary worktree, with verification table and Corrections), `architecture-v2.0-planned.md` and `.png`, merge `20941d7` |
 | 12 | Part D: v1.0 screenshot check | All 10 stories covered, nothing retaken; `docs/screenshots/README.md` updated |
 | 13 | Part E: evidence | `docs/phase2/EVIDENCE.md`, `ASSUMPTIONS.md` Phase 2 section, final test results |
+| 14 | Phase 3 Step A: baseline metrics (2026-12-27) | `docs/phase3/metrics/` (cloc for v1.0 and `main`, complexity per function, README), `scripts/metrics/complexity.mjs`, `ASSUMPTIONS.md` Phase 3 section |
