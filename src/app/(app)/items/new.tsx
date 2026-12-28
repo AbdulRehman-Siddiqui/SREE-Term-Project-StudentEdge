@@ -1,14 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
 import { AppText, Button, Card, goBack, Input, Screen, SegmentedControl, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
 import { FieldError } from '../../../features/items/FieldError';
+import { PhotoField } from '../../../features/items/PhotoField';
 import { canReportItems, DESCRIPTION_MAX, LOCATION_MAX, isItemKind, validateItem, type ItemDraft, type ItemErrors, type ItemKind } from '../../../features/items/rules/validateItem';
 import { friendlyError } from '../../../services/errors';
 import { reportItem } from '../../../services/items';
-import { pickPhoto } from '../../../services/photos';
-import { colors, radius, spacing } from '../../../theme';
+import { pickPhoto, type PhotoSource } from '../../../services/photos';
 
 export default function ReportItemScreen() {
   const profile = useProfile();
@@ -20,7 +19,7 @@ export default function ReportItemScreen() {
   const [error, setError] = useState<string | null>(null);
   const allowed = canReportItems(profile.role);
 
-  async function choose(source: 'camera' | 'library') {
+  async function choose(source: PhotoSource) {
     try {
       const uri = await pickPhoto(source);
       if (uri) setDraft((d) => ({ ...d, photoUri: uri }));
@@ -65,21 +64,7 @@ export default function ReportItemScreen() {
             />
             <FieldError message={errors.kind} />
 
-            <AppText variant="label">
-              Photo <AppText variant="label" color="danger">*</AppText>
-            </AppText>
-            {draft.photoUri ? (
-              <Image source={{ uri: draft.photoUri }} style={styles.photo} accessibilityLabel="Selected photo" />
-            ) : (
-              <View style={[styles.photo, styles.placeholder, errors.photoUri ? styles.placeholderError : null]}>
-                <AppText color="textMuted">No photo yet</AppText>
-              </View>
-            )}
-            <View style={styles.row}>
-              <Button title="Camera" variant="secondary" icon="camera-outline" style={styles.flex} onPress={() => choose('camera')} />
-              <Button title="Gallery" variant="secondary" icon="image-outline" style={styles.flex} onPress={() => choose('library')} />
-            </View>
-            <FieldError message={errors.photoUri} />
+            <PhotoField uri={draft.photoUri} error={errors.photoUri} onChoose={choose} />
 
             <Input
               label="Description"
@@ -108,11 +93,3 @@ export default function ReportItemScreen() {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md },
-  placeholder: { backgroundColor: colors.background, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  placeholderError: { borderColor: colors.danger },
-  row: { flexDirection: 'row', gap: spacing.md },
-  flex: { flex: 1 },
-});

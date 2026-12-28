@@ -2,8 +2,10 @@ import * as ImagePicker from 'expo-image-picker';
 import { PHOTO_ASPECT, PHOTO_QUALITY } from '../features/items/constants';
 import { UserFacingError } from './errors';
 
+export type PhotoSource = 'camera' | 'library';
+
 /** Lets the user take or choose a photo. Returns its local URI, or null if cancelled. */
-export async function pickPhoto(source: 'camera' | 'library'): Promise<string | null> {
+export async function pickPhoto(source: PhotoSource): Promise<string | null> {
   const permission =
     source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
