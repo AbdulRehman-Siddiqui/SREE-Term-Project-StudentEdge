@@ -1,0 +1,8 @@
+Characterization test AFTER the refactoring. App code at commit 5fde725.
+Command: npx jest lostfound --ci --verbose
+
+Test Suites: 1 passed, 1 total
+Tests:       45 passed, 45 total
+Snapshots:   12 passed, 12 total
+Time:        3.983 s, estimated 4 s
+Ran all test suites matching lostfound.
