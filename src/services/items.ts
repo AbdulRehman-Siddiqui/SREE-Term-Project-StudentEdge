@@ -11,6 +11,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  type DocumentData,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
@@ -19,6 +20,11 @@ import type { Item, ItemKind, ItemResponse, ItemStatus } from '../features/items
 import { db, storage } from './firebase';
 
 const items = collection(db, 'items');
+
+/** Records the server has not timed yet use the device time. */
+function createdAtMillis(data: DocumentData): number {
+  return data.createdAt?.toMillis?.() ?? Date.now();
+}
 
 function toItem(d: QueryDocumentSnapshot): Item {
   const x = d.data({ serverTimestamps: 'estimate' });
@@ -31,7 +37,7 @@ function toItem(d: QueryDocumentSnapshot): Item {
     location: x.location,
     photoUrl: x.photoUrl,
     status: x.status,
-    createdAt: x.createdAt?.toMillis?.() ?? Date.now(),
+    createdAt: createdAtMillis(x),
   };
 }
 
@@ -122,7 +128,7 @@ export function subscribeToResponsesForReporter(uid: string, onData: (r: ItemRes
               responderId: x.responderId,
               responderName: x.responderName,
               responderEmail: x.responderEmail,
-              createdAt: x.createdAt?.toMillis?.() ?? Date.now(),
+              createdAt: createdAtMillis(x),
             } satisfies ItemResponse;
           })
           .sort((a, b) => b.createdAt - a.createdAt),
