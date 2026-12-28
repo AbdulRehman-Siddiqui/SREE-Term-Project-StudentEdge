@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import {
   Button,
@@ -17,12 +17,12 @@ import { useProfile } from "../../../features/auth/AuthProvider";
 import { ItemCard } from "../../../features/items/ItemCard";
 import { canReport } from "../../../features/moderation/moderationService";
 import { ReportButton } from "../../../features/reports/ReportButton";
+import { useItemList } from "../../../features/items/useItemList";
 import { useItemResponses } from "../../../features/items/useItemResponses";
 import type { Item, ItemKind, ItemStatus } from "../../../features/items/types";
 import { friendlyError } from "../../../services/errors";
 import {
   markItemResolved,
-  subscribeToItems,
 } from "../../../services/items";
 import {
   RESPONSE_LABELS,
@@ -39,27 +39,10 @@ const openReportForm = (kind: ItemKind) =>
 export default function LostAndFoundScreen() {
   const profile = useProfile();
   const toast = useToast();
-  const [status, setStatus] = useState<ItemStatus>("open");
-  const [items, setItems] = useState<Item[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const { status, items, error, changeStatus, retry } = useItemList();
   const [toResolve, setToResolve] = useState<Item | null>(null);
   const [busy, setBusy] = useState(false);
   const responses = useItemResponses(profile);
-
-  useEffect(
-    () =>
-      subscribeToItems(
-        status,
-        (i) => {
-          setItems(i);
-          setError(null);
-        },
-        (e) =>
-          setError(friendlyError(e, "Could not load lost and found items.")),
-      ),
-    [status, attempt],
-  );
 
   async function resolve() {
     if (!toResolve) return;
@@ -80,10 +63,7 @@ export default function LostAndFoundScreen() {
     body = (
       <ErrorState
         message={error}
-        onRetry={() => {
-          setError(null);
-          setAttempt((a) => a + 1);
-        }}
+        onRetry={retry}
       />
     );
   else if (!items) body = <LoadingState message="Loading items…" />;
@@ -240,10 +220,7 @@ export default function LostAndFoundScreen() {
         <SegmentedControl<ItemStatus>
           accessibilityLabel="Item status"
           value={status}
-          onChange={(s) => {
-            setItems(null);
-            setStatus(s);
-          }}
+          onChange={changeStatus}
           options={[
             { value: "open", label: "Open" },
             { value: "resolved", label: "Resolved" },
