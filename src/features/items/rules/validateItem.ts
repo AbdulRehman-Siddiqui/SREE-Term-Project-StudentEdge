@@ -1,6 +1,16 @@
+import type { Role } from '../../auth/rules/role';
 import { containsPhoneNumber } from '../../posts/rules/phone';
 
 export type ItemKind = 'lost' | 'found';
+
+export function isItemKind(value: unknown): value is ItemKind {
+  return value === 'lost' || value === 'found';
+}
+
+/** Lost & Found reports are for students and faculty (also enforced in firestore.rules). */
+export function canReportItems(role: Role): boolean {
+  return role === 'student' || role === 'faculty';
+}
 
 export interface ItemDraft {
   kind: ItemKind | null;
@@ -19,7 +29,7 @@ export function validateItem(d: ItemDraft): ItemErrors {
   const e: ItemErrors = {};
   const description = d.description.trim();
   const location = d.location.trim();
-  if (d.kind !== 'lost' && d.kind !== 'found') e.kind = 'Choose lost or found.';
+  if (!isItemKind(d.kind)) e.kind = 'Choose lost or found.';
   if (!description) e.description = 'Description is required.';
   else if (description.length < DESCRIPTION_MIN) e.description = `Add a bit more detail (at least ${DESCRIPTION_MIN} characters).`;
   else if (description.length > DESCRIPTION_MAX) e.description = `Keep it under ${DESCRIPTION_MAX} characters.`;

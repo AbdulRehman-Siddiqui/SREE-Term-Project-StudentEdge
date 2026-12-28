@@ -18,3 +18,5 @@ Each prompt-like task performed, and what it produced or changed. Times are appr
 | 12 | Part D: v1.0 screenshot check | All 10 stories covered, nothing retaken; `docs/screenshots/README.md` updated |
 | 13 | Part E: evidence | `docs/phase2/EVIDENCE.md`, `ASSUMPTIONS.md` Phase 2 section, final test results |
 | 14 | Phase 3 Step A: baseline metrics (2026-12-27) | `docs/phase3/metrics/` (cloc for v1.0 and `main`, complexity per function, README), `scripts/metrics/complexity.mjs`, `ASSUMPTIONS.md` Phase 3 section |
+| 15 | Phase 3 Step A result | PR https://github.com/AbdulRehman-Siddiqui/SREE-Term-Project-StudentEdge/pull/1, merged by the team as `9d9ca63` |
+| 16 | Phase 3 Step B: Lost & Found refactoring (2026-12-28) | `docs/phase3/STUD-14-code-smells.md`, `STUD-14-refactoring.md`, `slices/lostfound-code.md`, `test-results/lostfound-*.txt`, `metrics/complexity-after.md`; characterization test (45 tests); 17 refactoring commits in `src/features/items`, `src/services/items.ts`, `src/services/photos.ts` and the Lost & Found screens |

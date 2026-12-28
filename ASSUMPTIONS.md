@@ -152,3 +152,12 @@ These were added after the `v1.0` tag at the product owner's request, on `featur
 - **"The Lost & Found screens"** are the Lost & Found tab, the report item form and the item responses screen.
 - **Complexity of test files** is listed in its own table and left out of the summary, so adding tests does not change the result for the app code.
 - **Task log:** Phase 3 tasks are added to the existing `docs/phase2/claude-code-log.md`, so there is one log.
+
+### Step B: Lost & Found refactoring (STUD-14), recorded 2026-12-28
+
+- **Test tool:** `react-test-renderer` (same version as React) and its types were added as dev dependencies, so that the test can check the screens as well as the service. They are not part of the app.
+- **The characterization test was corrected before the final baseline.** The first version recorded raw JSX that `FlatList` keeps in its props, so splitting a component failed it even though the screen was the same. It also missed a swap of the Lost and Found counts. Both were fixed on the original, unrefactored code, the "before" result was recorded again there, and every refactoring commit was replayed on top and re-tested. The branch had not been pushed. The test has not changed since.
+- **"Photo upload"** includes choosing the photo (`services/photos.ts`), so its values were named too.
+- **S14 is left as it is:** the list screens behave slightly differently on Retry, so sharing the code would change behaviour.
+- **Program slice:** the code is printed from the refactored version, because Step C builds on it. The functions that `reportItem` calls are included in full.
+- **Complexity** was measured again after the refactoring and saved as `complexity-after.md`, although only the "before" file was requested.
