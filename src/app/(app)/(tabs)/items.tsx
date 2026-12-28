@@ -17,26 +17,19 @@ import { useProfile } from "../../../features/auth/AuthProvider";
 import { ItemCard } from "../../../features/items/ItemCard";
 import { canReport } from "../../../features/moderation/moderationService";
 import { ReportButton } from "../../../features/reports/ReportButton";
+import { useItemResponses } from "../../../features/items/useItemResponses";
 import type { Item, ItemKind, ItemStatus } from "../../../features/items/types";
 import { friendlyError } from "../../../services/errors";
 import {
   markItemResolved,
-  respondToItem,
   subscribeToItems,
-  subscribeToMyItemResponses,
-  subscribeToResponsesForReporter,
-  withdrawItemResponse,
 } from "../../../services/items";
 import {
   RESPONSE_LABELS,
   RESPONSE_TYPES,
-  countResponsesByItem,
   responseBlocker,
   responseCountLabel,
   responseKey,
-  responseSentMessage,
-  type ResponseCounts,
-  type ResponseType,
 } from "../../../features/items/rules/claim";
 import { spacing } from "../../../theme";
 
@@ -52,47 +45,7 @@ export default function LostAndFoundScreen() {
   const [attempt, setAttempt] = useState(0);
   const [toResolve, setToResolve] = useState<Item | null>(null);
   const [busy, setBusy] = useState(false);
-  const [responded, setResponded] = useState<Set<string>>(new Set());
-  const [responseCounts, setResponseCounts] = useState<Record<string, ResponseCounts>>({});
-  const [responding, setResponding] = useState<string | null>(null);
-
-  useEffect(
-    () => subscribeToMyItemResponses(profile.uid, setResponded, () => {}),
-    [profile.uid],
-  );
-  useEffect(
-    () =>
-      subscribeToResponsesForReporter(
-        profile.uid,
-        (list) => setResponseCounts(countResponsesByItem(list)),
-        () => {},
-      ),
-    [profile.uid],
-  );
-
-  async function toggleResponse(item: Item, type: ResponseType) {
-    const key = responseKey(item.id, type);
-    setResponding(key);
-    try {
-      if (responded.has(key)) {
-        await withdrawItemResponse(item.id, profile.uid, type);
-        toast("Response withdrawn.", "info");
-      } else {
-        await respondToItem(profile, item, type);
-        toast(responseSentMessage(item.reporterName, type), "success");
-      }
-    } catch (e) {
-      toast(
-        friendlyError(
-          e,
-          `Could not save "${RESPONSE_LABELS[type].action}". Please try again.`,
-        ),
-        "error",
-      );
-    } finally {
-      setResponding(null);
-    }
-  }
+  const responses = useItemResponses(profile);
 
   useEffect(
     () =>
@@ -193,9 +146,9 @@ export default function LostAndFoundScreen() {
           <ItemCard item={item}>
             {item.status === "open" && item.reporterId === profile.uid ? (
               <>
-                {responseCountLabel(responseCounts[item.id] ?? {}) ? (
+                {responseCountLabel(responses.counts[item.id] ?? {}) ? (
                   <Button
-                    title={responseCountLabel(responseCounts[item.id] ?? {})!}
+                    title={responseCountLabel(responses.counts[item.id] ?? {})!}
                     icon="people-outline"
                     onPress={() => router.push("/item-responses")}
                   />
@@ -213,7 +166,7 @@ export default function LostAndFoundScreen() {
                   <View style={styles.respond}>
                     {RESPONSE_TYPES.map((type) => {
                       const key = responseKey(item.id, type);
-                      const on = responded.has(key);
+                      const on = responses.responded.has(key);
                       return (
                         <Button
                           key={type}
@@ -236,9 +189,9 @@ export default function LostAndFoundScreen() {
                                 ? "hand-left-outline"
                                 : "person-outline"
                           }
-                          loading={responding === key}
+                          loading={responses.responding === key}
                           style={[styles.flex, styles.tight]}
-                          onPress={() => toggleResponse(item, type)}
+                          onPress={() => responses.toggle(item, type)}
                         />
                       );
                     })}
