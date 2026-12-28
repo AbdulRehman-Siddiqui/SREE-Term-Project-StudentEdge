@@ -15,9 +15,10 @@ import {
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { DEFAULT_PHOTO_TYPE, ITEM_LIST_LIMIT, ITEM_PHOTO_FOLDER, ITEM_RESPONSES_COLLECTION, ITEMS_COLLECTION } from '../features/items/constants';
+import { ITEM_LIST_LIMIT, ITEM_RESPONSES_COLLECTION, ITEMS_COLLECTION } from '../features/items/constants';
 import { responseId, responseKey, type ResponseType } from '../features/items/rules/claim';
-import type { Item, ItemKind, ItemResponse, ItemStatus } from '../features/items/types';
+import { itemPhotoPath, newItemRecord, photoContentType, type NewItem } from '../features/items/rules/newItem';
+import type { Item, ItemResponse, ItemStatus } from '../features/items/types';
 import { db, storage } from './firebase';
 
 const items = collection(db, ITEMS_COLLECTION);
@@ -50,28 +51,15 @@ export function subscribeToItems(status: ItemStatus, onData: (items: Item[]) => 
 
 async function uploadPhoto(uid: string, localUri: string): Promise<{ url: string; path: string }> {
   const blob = await (await fetch(localUri)).blob();
-  const path = `${ITEM_PHOTO_FOLDER}/${uid}/${Date.now()}.jpg`;
+  const path = itemPhotoPath(uid, Date.now());
   const r = ref(storage, path);
-  await uploadBytes(r, blob, { contentType: blob.type && blob.type.startsWith('image/') ? blob.type : DEFAULT_PHOTO_TYPE });
+  await uploadBytes(r, blob, { contentType: photoContentType(blob.type) });
   return { url: await getDownloadURL(r), path };
 }
 
-export async function reportItem(
-  reporter: { uid: string; displayName: string },
-  item: { kind: ItemKind; description: string; location: string; photoUri: string },
-) {
+export async function reportItem(reporter: { uid: string; displayName: string }, item: NewItem) {
   const photo = await uploadPhoto(reporter.uid, item.photoUri);
-  await addDoc(items, {
-    reporterId: reporter.uid,
-    reporterName: reporter.displayName,
-    kind: item.kind,
-    description: item.description.trim(),
-    location: item.location.trim(),
-    photoUrl: photo.url,
-    photoPath: photo.path,
-    status: 'open',
-    createdAt: serverTimestamp(),
-  });
+  await addDoc(items, { ...newItemRecord(reporter, item, photo), createdAt: serverTimestamp() });
 }
 
 /** Only the reporter can do this (Firestore rules). */
