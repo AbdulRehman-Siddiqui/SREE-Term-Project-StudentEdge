@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import {
   Button,
@@ -11,7 +10,6 @@ import {
   LoadingState,
   SegmentedControl,
   TopBar,
-  useToast,
 } from "../../../components";
 import { useProfile } from "../../../features/auth/AuthProvider";
 import { ItemCard } from "../../../features/items/ItemCard";
@@ -19,11 +17,8 @@ import { canReport } from "../../../features/moderation/moderationService";
 import { ReportButton } from "../../../features/reports/ReportButton";
 import { useItemList } from "../../../features/items/useItemList";
 import { useItemResponses } from "../../../features/items/useItemResponses";
-import type { Item, ItemKind, ItemStatus } from "../../../features/items/types";
-import { friendlyError } from "../../../services/errors";
-import {
-  markItemResolved,
-} from "../../../services/items";
+import { useResolveItem } from "../../../features/items/useResolveItem";
+import type { ItemKind, ItemStatus } from "../../../features/items/types";
 import {
   RESPONSE_LABELS,
   RESPONSE_TYPES,
@@ -38,25 +33,9 @@ const openReportForm = (kind: ItemKind) =>
 
 export default function LostAndFoundScreen() {
   const profile = useProfile();
-  const toast = useToast();
   const { status, items, error, changeStatus, retry } = useItemList();
-  const [toResolve, setToResolve] = useState<Item | null>(null);
-  const [busy, setBusy] = useState(false);
+  const resolving = useResolveItem();
   const responses = useItemResponses(profile);
-
-  async function resolve() {
-    if (!toResolve) return;
-    setBusy(true);
-    try {
-      await markItemResolved(toResolve.id);
-      toast("Marked as resolved. Thank you!", "success");
-      setToResolve(null);
-    } catch (e) {
-      toast(friendlyError(e, "Could not update the item."), "error");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   let body;
   if (error)
@@ -137,7 +116,7 @@ export default function LostAndFoundScreen() {
                   title="Mark as resolved"
                   variant="secondary"
                   icon="checkmark-done-outline"
-                  onPress={() => setToResolve(item)}
+                  onPress={() => resolving.ask(item)}
                 />
               </>
             ) : canReport({ viewerId: profile.uid, viewerRole: profile.role, targetId: item.reporterId }).ok ? (
@@ -229,13 +208,13 @@ export default function LostAndFoundScreen() {
       </View>
       <View style={styles.fill}>{body}</View>
       <ConfirmDialog
-        visible={!!toResolve}
+        visible={resolving.asking}
         title="Mark as resolved?"
         message="Do this once the item is back with its owner. It moves to the Resolved list."
         confirmLabel="Mark resolved"
-        busy={busy}
-        onConfirm={resolve}
-        onCancel={() => setToResolve(null)}
+        busy={resolving.busy}
+        onConfirm={resolving.confirm}
+        onCancel={resolving.cancel}
       />
     </>
   );
