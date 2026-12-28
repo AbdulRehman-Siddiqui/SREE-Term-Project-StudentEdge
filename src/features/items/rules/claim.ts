@@ -24,7 +24,26 @@ export function responseBlocker(uid: string, item: { reporterId: string; status:
   return null;
 }
 
-export function responseCountLabel(counts: Partial<Record<ResponseType, number>>): string | null {
+/** What the person sees after responding. */
+export function responseSentMessage(reporterName: string, type: ResponseType): string {
+  return type === 'found'
+    ? `${reporterName} will see that you found it and can email you.`
+    : `${reporterName} will see that it is yours and can email you.`;
+}
+
+export type ResponseCounts = Partial<Record<ResponseType, number>>;
+
+/** Number of responses of each type, by item id. */
+export function countResponsesByItem(responses: { itemId: string; type: ResponseType }[]): Record<string, ResponseCounts> {
+  const byItem: Record<string, ResponseCounts> = {};
+  for (const { itemId, type } of responses) {
+    const counts = (byItem[itemId] ??= {});
+    counts[type] = (counts[type] ?? 0) + 1;
+  }
+  return byItem;
+}
+
+export function responseCountLabel(counts: ResponseCounts): string | null {
   const parts: string[] = [];
   if (counts.found) parts.push(`${counts.found} found it`);
   if (counts.mine) parts.push(`${counts.mine} say it is theirs`);

@@ -30,9 +30,12 @@ import {
 import {
   RESPONSE_LABELS,
   RESPONSE_TYPES,
+  countResponsesByItem,
   responseBlocker,
   responseCountLabel,
   responseKey,
+  responseSentMessage,
+  type ResponseCounts,
   type ResponseType,
 } from "../../../features/items/rules/claim";
 import { spacing } from "../../../theme";
@@ -50,9 +53,7 @@ export default function LostAndFoundScreen() {
   const [toResolve, setToResolve] = useState<Item | null>(null);
   const [busy, setBusy] = useState(false);
   const [responded, setResponded] = useState<Set<string>>(new Set());
-  const [responseCounts, setResponseCounts] = useState<Record<string, Partial<Record<ResponseType, number>>>>(
-    {},
-  );
+  const [responseCounts, setResponseCounts] = useState<Record<string, ResponseCounts>>({});
   const [responding, setResponding] = useState<string | null>(null);
 
   useEffect(
@@ -63,17 +64,7 @@ export default function LostAndFoundScreen() {
     () =>
       subscribeToResponsesForReporter(
         profile.uid,
-        (list) =>
-          setResponseCounts(
-            list.reduce<Record<string, Partial<Record<ResponseType, number>>>>(
-              (acc, r) => {
-                const c = { ...acc[r.itemId] };
-                c[r.type] = (c[r.type] ?? 0) + 1;
-                return { ...acc, [r.itemId]: c };
-              },
-              {},
-            ),
-          ),
+        (list) => setResponseCounts(countResponsesByItem(list)),
         () => {},
       ),
     [profile.uid],
@@ -88,12 +79,7 @@ export default function LostAndFoundScreen() {
         toast("Response withdrawn.", "info");
       } else {
         await respondToItem(profile, item, type);
-        toast(
-          type === "found"
-            ? `${item.reporterName} will see that you found it and can email you.`
-            : `${item.reporterName} will see that it is yours and can email you.`,
-          "success",
-        );
+        toast(responseSentMessage(item.reporterName, type), "success");
       }
     } catch (e) {
       toast(
