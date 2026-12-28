@@ -17,7 +17,7 @@ import { useProfile } from "../../../features/auth/AuthProvider";
 import { ItemCard } from "../../../features/items/ItemCard";
 import { canReport } from "../../../features/moderation/moderationService";
 import { ReportButton } from "../../../features/reports/ReportButton";
-import type { Item, ItemStatus } from "../../../features/items/types";
+import type { Item, ItemKind, ItemStatus } from "../../../features/items/types";
 import { friendlyError } from "../../../services/errors";
 import {
   markItemResolved,
@@ -36,6 +36,9 @@ import {
   type ResponseType,
 } from "../../../features/items/rules/claim";
 import { spacing } from "../../../theme";
+
+const openReportForm = (kind: ItemKind) =>
+  router.push({ pathname: "/items/new", params: { kind } });
 
 export default function LostAndFoundScreen() {
   const profile = useProfile();
@@ -188,24 +191,14 @@ export default function LostAndFoundScreen() {
                 icon="help-circle-outline"
                 variant="secondary"
                 style={[styles.flex, styles.tight]}
-                onPress={() =>
-                  router.push({
-                    pathname: "/items/new",
-                    params: { kind: "lost" },
-                  })
-                }
+                onPress={() => openReportForm("lost")}
               />
               <Button
                 title="Report found"
                 icon="hand-left-outline"
                 variant="secondary"
                 style={[styles.flex, styles.tight]}
-                onPress={() =>
-                  router.push({
-                    pathname: "/items/new",
-                    params: { kind: "found" },
-                  })
-                }
+                onPress={() => openReportForm("found")}
               />
             </View>
           </HeroCard>
