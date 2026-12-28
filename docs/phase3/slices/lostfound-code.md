@@ -63,8 +63,39 @@ The line numbers are the real ones in each file. `reportItem` calls the other fu
 
 ## Slice
 
-_To be done by hand by the team._
+**Type:** static backward slice.
+**Criterion:** `<items.ts line 62, photoUrl>`, the photo URL in the record saved by `addDoc`.
+
+| File | Line | Code (short) | Why it is in the slice |
+|---|---|---|---|
+| items.ts | 62 | `addDoc(items, { ...newItemRecord(reporter, item, photo), … })` | The criterion: saves the record holding photoUrl |
+| newItem.ts | 23 | `newItemRecord(reporter, item, photo)` | Receives `photo`, the value's source |
+| newItem.ts | 24 | `return { … }` | Returns the record that holds `photoUrl` to line 62 |
+| newItem.ts | 30 | `photoUrl: photo.url` | Sets the field from `photo.url` |
+| items.ts | 60 | `reportItem(reporter, item)` | Brings in `reporter.uid` and `item.photoUri` |
+| items.ts | 61 | `photo = await uploadPhoto(reporter.uid, item.photoUri)` | Defines `photo` |
+| items.ts | 52 | `uploadPhoto(uid, localUri)` | Receives the user ID and file |
+| items.ts | 53 | `blob = await (await fetch(localUri)).blob()` | The file to upload; if it fails, no URL |
+| items.ts | 54 | `path = itemPhotoPath(uid, Date.now())` | The path decides the URL |
+| newItem.ts | 13–14 | `` `${ITEM_PHOTO_FOLDER}/${uid}/${now}.jpg` `` | Builds the path from folder, user ID and time |
+| items.ts | 55 | `r = ref(storage, path)` | The storage reference the URL points to |
+| items.ts | 56 | `uploadBytes(r, blob, …)` | The URL exists only after a successful upload |
+| newItem.ts | 18–19 | `blobType.startsWith('image/') ? blobType : DEFAULT_PHOTO_TYPE` | Line 56 uses this type; `storage.rules` refuses files that are not images, so a wrong type means no URL |
+| items.ts | 57 | `url: await getDownloadURL(r)` | Produces the URL value |
+
+**Left out:** the other record fields (newItem.ts 25–29, 31, 32) and `createdAt` do not affect the URL; the `NewItem` interface (5–10) is a type, not a statement.
+
+**What the slice tells us**
+- In our code, the saved photo URL depends on the reporter's user ID, the time of upload, the folder name and a successful upload of the chosen file. Firebase adds its own access token to the link. The description, location and kind never affect it.
+- Before the refactoring, the same logic was in two functions in `items.ts` (`reportItem` and `uploadPhoto`). The slice now also passes through three small functions, `itemPhotoPath`, `photoContentType` and `newItemRecord`, which can be tested without Firebase.
+- For STUD-14, the AI matching service can read the photo through `photoPath` and `photoUrl` from this one place. A wrong saved URL most likely comes from these 16 lines, so they are the first place to test and debug.
 
 ## Claude Code check
 
-_To be filled in later._
+Claude Code checked the team's hand-made slice against the code at `5fde725`.
+
+- **Correct:** the slice type, the criterion and all 12 original rows, including their line numbers.
+- **Missing:** `photoContentType` (newItem.ts 18–19), which line 56 depends on, and the return statement at newItem.ts 24.
+- **Corrected:** the comparison with the code before the refactoring, which said the logic was in the screen, and two claims that were too strong ("only three things" and "only these 12 lines").
+
+Claude Code made these corrections at the team's request, after the team had finished its own slice.
