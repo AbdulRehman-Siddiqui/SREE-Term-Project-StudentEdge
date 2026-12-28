@@ -6,19 +6,19 @@ import {
   ConfirmDialog,
   EmptyState,
   ErrorState,
-  HeroCard,
   LoadingState,
   SegmentedControl,
   TopBar,
 } from "../../../components";
 import { useProfile } from "../../../features/auth/AuthProvider";
 import { ItemCard } from "../../../features/items/ItemCard";
+import { ItemsHero } from "../../../features/items/ItemsHero";
 import { canReport } from "../../../features/moderation/moderationService";
 import { ReportButton } from "../../../features/reports/ReportButton";
 import { useItemList } from "../../../features/items/useItemList";
 import { useItemResponses } from "../../../features/items/useItemResponses";
 import { useResolveItem } from "../../../features/items/useResolveItem";
-import type { ItemKind, ItemStatus } from "../../../features/items/types";
+import type { ItemStatus } from "../../../features/items/types";
 import {
   RESPONSE_LABELS,
   RESPONSE_TYPES,
@@ -27,9 +27,6 @@ import {
   responseKey,
 } from "../../../features/items/rules/claim";
 import { spacing } from "../../../theme";
-
-const openReportForm = (kind: ItemKind) =>
-  router.push({ pathname: "/items/new", params: { kind } });
 
 export default function LostAndFoundScreen() {
   const profile = useProfile();
@@ -53,53 +50,7 @@ export default function LostAndFoundScreen() {
         keyExtractor={(i) => i.id}
         contentContainerStyle={styles.list}
         ListHeaderComponent={
-          <HeroCard
-            accent={profile.role === "faculty"}
-            eyebrow={
-              status === "open"
-                ? "On campus right now"
-                : "Back with their owners"
-            }
-            title="Lost & Found"
-            value={String(items.length)}
-            valueLabel={status === "open" ? "open reports" : "items returned"}
-            stats={[
-              {
-                label: "Lost",
-                value: String(items.filter((i) => i.kind === "lost").length),
-                icon: "help-circle-outline",
-              },
-              {
-                label: "Found",
-                value: String(items.filter((i) => i.kind === "found").length),
-                icon: "hand-left-outline",
-              },
-              {
-                label: "Yours",
-                value: String(
-                  items.filter((i) => i.reporterId === profile.uid).length,
-                ),
-                icon: "person-outline",
-              },
-            ]}
-          >
-            <View style={styles.heroActions}>
-              <Button
-                title="Report lost"
-                icon="help-circle-outline"
-                variant="secondary"
-                style={[styles.flex, styles.tight]}
-                onPress={() => openReportForm("lost")}
-              />
-              <Button
-                title="Report found"
-                icon="hand-left-outline"
-                variant="secondary"
-                style={[styles.flex, styles.tight]}
-                onPress={() => openReportForm("found")}
-              />
-            </View>
-          </HeroCard>
+          <ItemsHero items={items} status={status} profile={profile} />
         }
         renderItem={({ item }) => (
           <ItemCard item={item}>
@@ -221,7 +172,6 @@ export default function LostAndFoundScreen() {
 }
 
 const styles = StyleSheet.create({
-  heroActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
   flex: { flex: 1 },
   tight: { paddingHorizontal: spacing.sm },
   respond: { flexDirection: "row", gap: spacing.sm },
