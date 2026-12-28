@@ -15,11 +15,12 @@ import {
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { DEFAULT_PHOTO_TYPE, ITEM_LIST_LIMIT, ITEM_PHOTO_FOLDER, ITEM_RESPONSES_COLLECTION, ITEMS_COLLECTION } from '../features/items/constants';
 import { responseId, responseKey, type ResponseType } from '../features/items/rules/claim';
 import type { Item, ItemKind, ItemResponse, ItemStatus } from '../features/items/types';
 import { db, storage } from './firebase';
 
-const items = collection(db, 'items');
+const items = collection(db, ITEMS_COLLECTION);
 
 /** Records the server has not timed yet use the device time. */
 function createdAtMillis(data: DocumentData): number {
@@ -43,15 +44,15 @@ function toItem(d: QueryDocumentSnapshot): Item {
 
 /** Items with the given status, newest first, in real time. */
 export function subscribeToItems(status: ItemStatus, onData: (items: Item[]) => void, onError: (e: Error) => void) {
-  const q = query(items, where('status', '==', status), orderBy('createdAt', 'desc'), limit(100));
+  const q = query(items, where('status', '==', status), orderBy('createdAt', 'desc'), limit(ITEM_LIST_LIMIT));
   return onSnapshot(q, (s) => onData(s.docs.map(toItem)), onError);
 }
 
 async function uploadPhoto(uid: string, localUri: string): Promise<{ url: string; path: string }> {
   const blob = await (await fetch(localUri)).blob();
-  const path = `items/${uid}/${Date.now()}.jpg`;
+  const path = `${ITEM_PHOTO_FOLDER}/${uid}/${Date.now()}.jpg`;
   const r = ref(storage, path);
-  await uploadBytes(r, blob, { contentType: blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg' });
+  await uploadBytes(r, blob, { contentType: blob.type && blob.type.startsWith('image/') ? blob.type : DEFAULT_PHOTO_TYPE });
   return { url: await getDownloadURL(r), path };
 }
 
@@ -75,12 +76,12 @@ export async function reportItem(
 
 /** Only the reporter can do this (Firestore rules). */
 export async function markItemResolved(itemId: string) {
-  await updateDoc(doc(db, 'items', itemId), { status: 'resolved', resolvedAt: serverTimestamp() });
+  await updateDoc(doc(items, itemId), { status: 'resolved', resolvedAt: serverTimestamp() });
 }
 
 // --- Responses: "I found this" on a lost item, "This is mine" on a found item. ---
 
-const responses = collection(db, 'itemResponses');
+const responses = collection(db, ITEM_RESPONSES_COLLECTION);
 
 function toItemResponse(d: QueryDocumentSnapshot): ItemResponse {
   const x = d.data({ serverTimestamps: 'estimate' });
