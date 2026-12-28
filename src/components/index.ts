@@ -1,6 +1,6 @@
 export { AppText } from './AppText';
 export { Button } from './Button';
-export type { ButtonVariant } from './Button';
+export type { ButtonProps, ButtonVariant } from './Button';
 export { Card } from './Card';
 export { ChoiceChips } from './ChoiceChips';
 export { ConfirmDialog } from './ConfirmDialog';
