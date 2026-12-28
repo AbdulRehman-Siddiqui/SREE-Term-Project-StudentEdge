@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { AppText, Button, Card, goBack, Input, Screen, SegmentedControl, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
+import { FieldError } from '../../../features/items/FieldError';
 import { canReportItems, DESCRIPTION_MAX, LOCATION_MAX, isItemKind, validateItem, type ItemDraft, type ItemErrors, type ItemKind } from '../../../features/items/rules/validateItem';
 import { friendlyError } from '../../../services/errors';
 import { reportItem } from '../../../services/items';
@@ -62,7 +63,7 @@ export default function ReportItemScreen() {
                 { value: 'found', label: 'I found something' },
               ]}
             />
-            {errors.kind ? <AppText variant="caption" color="danger">{errors.kind}</AppText> : null}
+            <FieldError message={errors.kind} />
 
             <AppText variant="label">
               Photo <AppText variant="label" color="danger">*</AppText>
@@ -78,7 +79,7 @@ export default function ReportItemScreen() {
               <Button title="Camera" variant="secondary" icon="camera-outline" style={styles.flex} onPress={() => choose('camera')} />
               <Button title="Gallery" variant="secondary" icon="image-outline" style={styles.flex} onPress={() => choose('library')} />
             </View>
-            {errors.photoUri ? <AppText variant="caption" color="danger">{errors.photoUri}</AppText> : null}
+            <FieldError message={errors.photoUri} />
 
             <Input
               label="Description"
