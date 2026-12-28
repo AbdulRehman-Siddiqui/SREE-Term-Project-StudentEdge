@@ -7,6 +7,11 @@ export function responseId(itemId: string, uid: string, type: ResponseType): str
   return `${itemId}_${uid}_${type}`;
 }
 
+/** Marks an item this person has already responded to, one key per response type. */
+export function responseKey(itemId: string, type: ResponseType): string {
+  return `${itemId}_${type}`;
+}
+
 export const RESPONSE_LABELS: Record<ResponseType, { action: string; done: string; inbox: string; chip: string }> = {
   found: { action: 'I found this', done: 'You found this · undo', inbox: 'found it', chip: 'Found it' },
   mine: { action: 'This is mine', done: 'Marked as yours · undo', inbox: 'says it is theirs', chip: 'Owner' },

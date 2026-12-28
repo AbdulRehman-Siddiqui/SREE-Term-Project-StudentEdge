@@ -32,6 +32,7 @@ import {
   RESPONSE_TYPES,
   responseBlocker,
   responseCountLabel,
+  responseKey,
   type ResponseType,
 } from "../../../features/items/rules/claim";
 import { spacing } from "../../../theme";
@@ -76,7 +77,7 @@ export default function LostAndFoundScreen() {
   );
 
   async function toggleResponse(item: Item, type: ResponseType) {
-    const key = `${item.id}_${type}`;
+    const key = responseKey(item.id, type);
     setResponding(key);
     try {
       if (responded.has(key)) {
@@ -232,7 +233,8 @@ export default function LostAndFoundScreen() {
                 {!responseBlocker(profile.uid, item) ? (
                   <View style={styles.respond}>
                     {RESPONSE_TYPES.map((type) => {
-                      const on = responded.has(`${item.id}_${type}`);
+                      const key = responseKey(item.id, type);
+                      const on = responded.has(key);
                       return (
                         <Button
                           key={type}
@@ -255,7 +257,7 @@ export default function LostAndFoundScreen() {
                                 ? "hand-left-outline"
                                 : "person-outline"
                           }
-                          loading={responding === `${item.id}_${type}`}
+                          loading={responding === key}
                           style={[styles.flex, styles.tight]}
                           onPress={() => toggleResponse(item, type)}
                         />

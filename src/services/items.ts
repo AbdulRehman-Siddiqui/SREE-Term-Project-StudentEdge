@@ -15,7 +15,7 @@ import {
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { responseId, type ResponseType } from '../features/items/rules/claim';
+import { responseId, responseKey, type ResponseType } from '../features/items/rules/claim';
 import type { Item, ItemKind, ItemResponse, ItemStatus } from '../features/items/types';
 import { db, storage } from './firebase';
 
@@ -116,11 +116,11 @@ export async function withdrawItemResponse(itemId: string, uid: string, type: Re
   await deleteDoc(doc(responses, responseId(itemId, uid, type)));
 }
 
-/** This person's responses, as "{itemId}_{type}" keys. */
+/** This person's responses, as responseKey() values. */
 export function subscribeToMyItemResponses(uid: string, onData: (keys: Set<string>) => void, onError: (e: Error) => void) {
   return onSnapshot(
     query(responses, where('responderId', '==', uid)),
-    (s) => onData(new Set(s.docs.map((d) => `${d.data().itemId}_${d.data().type}`))),
+    (s) => onData(new Set(s.docs.map((d) => responseKey(d.data().itemId, d.data().type)))),
     onError,
   );
 }
