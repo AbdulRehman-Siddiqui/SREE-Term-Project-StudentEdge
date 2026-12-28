@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { AppText, Button, Card, goBack, Input, Screen, SegmentedControl, TopBar, useToast } from '../../../components';
 import { useProfile } from '../../../features/auth/AuthProvider';
-import { DESCRIPTION_MAX, LOCATION_MAX, validateItem, type ItemDraft, type ItemErrors, type ItemKind } from '../../../features/items/rules/validateItem';
+import { DESCRIPTION_MAX, LOCATION_MAX, isItemKind, validateItem, type ItemDraft, type ItemErrors, type ItemKind } from '../../../features/items/rules/validateItem';
 import { friendlyError } from '../../../services/errors';
 import { reportItem } from '../../../services/items';
 import { pickPhoto } from '../../../services/photos';
@@ -13,7 +13,7 @@ export default function ReportItemScreen() {
   const profile = useProfile();
   const toast = useToast();
   const { kind: kindParam } = useLocalSearchParams<{ kind?: string }>();
-  const [draft, setDraft] = useState<ItemDraft>({ kind: kindParam === 'lost' || kindParam === 'found' ? kindParam : null, description: '', location: '', photoUri: null });
+  const [draft, setDraft] = useState<ItemDraft>({ kind: isItemKind(kindParam) ? kindParam : null, description: '', location: '', photoUri: null });
   const [errors, setErrors] = useState<ItemErrors>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
